@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers;
 
 [ApiController]
-[Route("/maps")]
+[Route("maps")]
 public class MapsController(MapsService mapsService) : ControllerBase {
     [HttpPost]
     [ProducesResponseType<int>(StatusCodes.Status200OK)]

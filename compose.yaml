@@ -1,13 +1,42 @@
 ﻿services:
+  database:
+    image: postgres:16
+    container_name: Database
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+  
   tournaments.api:
     image: tournaments.api
     build:
       context: .
       dockerfile: Tournaments/Tournaments.API/Dockerfile
-
-  usersservice:
-    image: usersservice
+    container_name: TournamentsService
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__Database=Host=database;Port=5432;Database=TournamentsDatabase;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+    depends_on:
+      - database
+  
+  users.api:
+    image: users.api
     build:
       context: .
-      dockerfile: Users/UsersService/Dockerfile
-
+      dockerfile: Users/Users.API/Dockerfile
+    container_name: UsersService
+    ports:
+      - "8084:8080"
+      - "8085:8081"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - Jwt__SecretKey=${JwtSecret}
+      - ConnectionStrings__Database=Host=database;Port=5432;Database=UsersDatabase;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+    depends_on:
+      - database

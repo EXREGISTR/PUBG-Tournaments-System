@@ -7,6 +7,8 @@ using Microsoft.EntityFrameworkCore;
 using Users.API.Application.DTOs;
 using Users.API.Entities;
 using Users.API.Infrastructure;
+using Users.API.Infrastructure.Database;
+using Users.API.Infrastructure.Jwt;
 
 namespace Users.API.Application;
 

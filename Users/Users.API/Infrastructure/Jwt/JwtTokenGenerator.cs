@@ -6,7 +6,7 @@ using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
-namespace Users.API.Infrastructure;
+namespace Users.API.Infrastructure.Jwt;
 
 public class JwtConfig {
     public const string SectionName = "Jwt";

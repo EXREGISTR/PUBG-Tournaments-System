@@ -9,7 +9,7 @@ namespace API.Controllers.Tournaments.OrganizerPerspective.Stages;
 
 [Authorize]
 [ApiController]
-[Route("/tournaments/stages")]
+[Route("tournaments/stages")]
 public class TournamentStagesController(ISender sender) : ControllerBase {
     [HttpPost("add-common-stage-after")]
     [ProducesResponseType(StatusCodes.Status201Created)]

@@ -7,7 +7,7 @@ namespace API.Controllers.Tournaments.OrganizerPerspective.Stages;
 
 [Authorize]
 [ApiController]
-[Route("/tournaments/stages/matches")]
+[Route("tournaments/stages/matches")]
 public class TournamentStageMatchesController(ISender sender) : ControllerBase {
     [HttpPost("load")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

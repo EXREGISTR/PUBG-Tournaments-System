@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers;
 
 [ApiController]
-[Route("/teams")]
+[Route("teams")]
 public class TeamsController(TeamsService teamsService) : ControllerBase {
     [HttpPost]
     [ProducesResponseType<Guid>(StatusCodes.Status201Created)]

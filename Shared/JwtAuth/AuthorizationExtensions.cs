@@ -11,7 +11,7 @@ public static class AuthorizationExtensions {
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options => {
                 var config = configuration.GetSection("Jwt");
-                var secretKey = config["Jwt:SecretKey"] ?? throw new NullReferenceException("No secret key found");
+                var secretKey = config["SecretKey"] ?? throw new NullReferenceException("No secret key found");
         
                 options.TokenValidationParameters = new TokenValidationParameters {
                     ValidateIssuer = true,

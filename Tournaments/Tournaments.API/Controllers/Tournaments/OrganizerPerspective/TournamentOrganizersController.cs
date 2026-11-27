@@ -8,7 +8,7 @@ namespace API.Controllers.Tournaments.OrganizerPerspective;
 
 [Authorize]
 [ApiController]
-[Route("/tournaments/organizers")]
+[Route("tournaments/organizers")]
 public class TournamentOrganizersController(ISender sender) : ControllerBase {
     [HttpPost("add-permissions")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

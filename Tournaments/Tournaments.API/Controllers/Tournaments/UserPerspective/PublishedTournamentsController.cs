@@ -10,7 +10,7 @@ using GetTeams = Application.Tournaments.UseCases.Queries.UserPerspective.GetTea
 namespace API.Controllers.Tournaments.UserPerspective;
 
 [ApiController]
-[Route("/tournaments/published")]
+[Route("tournaments/published")]
 public class PublishedTournamentsController(ISender sender) : ControllerBase {
     [HttpGet("{tournamentId:guid}")]
     [ProducesResponseType<GetPublicTournament.TournamentView>(StatusCodes.Status200OK)]

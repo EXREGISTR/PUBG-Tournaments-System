@@ -9,7 +9,7 @@ namespace API.Controllers.Tournaments.OrganizerPerspective;
 
 [Authorize]
 [ApiController]
-[Route("/tournaments")]
+[Route("tournaments")]
 public class TournamentsController(ISender sender) : ControllerBase {
     [HttpPost("create")]
     [ProducesResponseType(StatusCodes.Status201Created)]

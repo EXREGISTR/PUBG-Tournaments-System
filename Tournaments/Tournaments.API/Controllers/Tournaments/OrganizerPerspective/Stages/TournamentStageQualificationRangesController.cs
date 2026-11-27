@@ -8,7 +8,7 @@ namespace API.Controllers.Tournaments.OrganizerPerspective.Stages;
 
 [Authorize]
 [ApiController]
-[Route("/tournaments/stages/qualification-ranges")]
+[Route("tournaments/stages/qualification-ranges")]
 public class TournamentStageQualificationRangesController(ISender sender) : ControllerBase {
     [HttpPost("add-range")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

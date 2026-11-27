@@ -7,7 +7,7 @@ namespace API.Controllers.Tournaments.UserPerspective;
 
 [Authorize]
 [ApiController]
-[Route("/tournaments/published")]
+[Route("tournaments/published")]
 public class TournamentStagesForParticipantsController(ISender sender) : ControllerBase {
     [HttpPost("register")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

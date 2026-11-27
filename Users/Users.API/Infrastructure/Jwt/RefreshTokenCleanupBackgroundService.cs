@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Users.API.Infrastructure.Database;
 
-namespace Users.API.Infrastructure;
+namespace Users.API.Infrastructure.Jwt;
 
 public class RefreshTokenCleanupBackgroundService(
     IServiceScopeFactory scopeFactory, 

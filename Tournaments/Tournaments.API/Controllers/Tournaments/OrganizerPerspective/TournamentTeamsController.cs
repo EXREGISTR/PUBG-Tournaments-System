@@ -7,7 +7,7 @@ namespace API.Controllers.Tournaments.OrganizerPerspective;
 
 [Authorize]
 [ApiController]
-[Route("/tournaments/teams")]
+[Route("tournaments/teams")]
 public class TournamentTeamsController(ISender sender) : ControllerBase {
     [HttpPost("invite")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
