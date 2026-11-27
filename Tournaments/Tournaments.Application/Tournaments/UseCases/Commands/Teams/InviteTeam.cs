@@ -30,7 +30,7 @@ public static class InviteTeam {
         public async Task Handle(Request request, CancellationToken token) {
             var (tournamentId, teamId, overridenTag) = request;
             
-            Team? team = await teamsRepository.GetByIdIncludeMembers(teamId, token);
+            Team? team = await teamsRepository.GetById(teamId, includeMembers: true, includeInvitations: false, token);
             if (team == null) throw ExceptionFactories.Team.NotFound();
                 
             string teamTag = overridenTag ?? team.Tag;

@@ -32,6 +32,10 @@ public class Team {
     }
 
     public void InvitePeople(Guid initiatorId, Guid userId, TeamMemberRole role) {
+        if (members.All(x => x.Id != initiatorId)) {
+            throw ExceptionFactories.Team.Unauthorized("CanNotInvitePeople", "You are not member");
+        }
+        
         if (invitations.Exists(x => x.ReceiverId == userId)) {
             throw ExceptionFactories.Team.Conflict("UserAlreadyInvited", "This user already invited to team");
         }
@@ -51,40 +55,38 @@ public class Team {
         members.Add(new TeamMember(userId, nickname, avatarUrl, invitation.Role));
         invitations.RemoveAll(x => x.ReceiverId == userId);
     }
-    
-    public void AddMember(TeamMember member, Guid initiatorId) {
-        EnsureActionPerformingCreator(initiatorId);
-        
-        if (members.Any(x => x.Id == member.Id)) {
-            throw ExceptionFactories.Team.Conflict("NicknameAlreadyExists", "Member with this nickname already exists");
-        }
-        
-        members.Add(member);
-    }
 
     public void DeleteMember(Guid teamMemberId, Guid initiatorId) {
         EnsureActionPerformingCreator(initiatorId);
         
         var index = members.FindIndex(x => x.Id == teamMemberId);
-        if (index == -1) return;
+        if (index == -1) throw ExceptionFactories.TeamMember.NotFound();
         
         members.RemoveAt(index);
     }
 
-    public void EditMember(Guid teamMemberId, string nickname, string? avatarUrl, TeamMemberRole role, Guid initiatorId) {
-        EnsureActionPerformingCreator(initiatorId);
-        
+    public void EditMember(Guid teamMemberId, string nickname, string? avatarUrl) {
         var member = members.FirstOrDefault(x => x.Id == teamMemberId);
 
         if (member == null) throw ExceptionFactories.TeamMember.NotFound();
 
         if (member.Nickname != nickname) {
-            if (members.Any(x => x.Nickname == nickname)) {
+            if (members.Any(otherMember => otherMember.Nickname == nickname && otherMember != member)) {
                 throw ExceptionFactories.Team.Conflict("NicknameAlreadyExists", "Member with this nickname already exists");
             }
         }
         
-        member.Edit(nickname, avatarUrl, role);
+        member.Edit(nickname, avatarUrl);
+    }
+
+    public void ChangeRole(Guid teamMemberId, TeamMemberRole role, Guid initiatorId) {
+        EnsureActionPerformingCreator(initiatorId);
+        
+        var member = members.FirstOrDefault(x => x.Id == teamMemberId);
+
+        if (member == null) throw ExceptionFactories.TeamMember.NotFound();
+        
+        member.Role = role;
     }
     
     public IEnumerable<TeamMember> GetPossiblePlayers() => 

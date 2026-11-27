@@ -25,18 +25,22 @@ internal sealed class TeamsRepository(AppDbContext dbContext) : ITeamsRepository
         return team?.Id;
     }
 
-    public Task<Team?> GetById(Guid id, CancellationToken cancellationToken = default) =>
-        dbContext.Teams.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
-    
-    public Task<Team?> GetByIdIncludeMembers(Guid id, CancellationToken cancellationToken = default) =>
-        dbContext.Teams
-            .Include(x => x.Members)
-            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+    public Task<Team?> GetById(
+        Guid id, 
+        bool includeMembers, bool includeInvitations, 
+        CancellationToken cancellationToken = default) {
+        var query = dbContext.Teams.Where(x => x.Id == id);
 
-    public Task<Team?> GetByIdIncludeInvitations(Guid id, CancellationToken cancellationToken = default) =>
-        dbContext.Teams
-            .Include(x => x.Invitations)
-            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        if (includeMembers) {
+            query = query.Include(x => x.Members);
+        }
+
+        if (includeInvitations) {
+            query = query.Include(x => x.Invitations);
+        }
+        
+        return query.FirstOrDefaultAsync(cancellationToken);
+    }
 
     public async Task<IReadOnlyCollection<InvitationForTeam>> GetInvitations(
         Expression<Func<InvitationForTeam, bool>> filter, 

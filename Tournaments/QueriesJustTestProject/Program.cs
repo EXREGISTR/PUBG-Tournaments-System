@@ -1,12 +1,11 @@
 ﻿using Application.Tournaments.UseCases.Queries.UserPerspective.Stages.Stats;
-using Domain.Tournaments.Stages.Matches;
 using Domain.Tournaments.Stages.Teams;
 using Domain.Tournaments.Teams;
 using Domain.Tournaments.Teams.Members;
 using Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
 
-namespace TestProject;
+namespace QueriesJustTestProject;
 
 internal class Program {
     private static void Main(string[] args) {

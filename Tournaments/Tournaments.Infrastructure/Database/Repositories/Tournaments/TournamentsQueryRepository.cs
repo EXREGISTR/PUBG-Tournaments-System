@@ -1,12 +1,17 @@
 ﻿using System.Linq.Expressions;
 using Application.Common.Repositories.Tournaments;
 using Domain.Tournaments;
+using Domain.Tournaments.OrganizerPermissions;
+using Domain.Tournaments.Stages;
 using Domain.Tournaments.Teams;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Database.Repositories.Tournaments;
 
 internal sealed class TournamentsQueryRepository(AppDbContext dbContext) : ITournamentsQueryRepository {
+    public Task<bool> Exists(Guid tournamentId, CancellationToken token = default) => 
+        dbContext.Tournaments.AnyAsync(x => x.Id == tournamentId, token);
+
     public Task<List<Guid>> GetTournamentIdsWithParticipatingTeamLaterThanNow(
         Guid teamId, 
         CancellationToken token = default) =>
@@ -27,19 +32,42 @@ internal sealed class TournamentsQueryRepository(AppDbContext dbContext) : ITour
             .Select(selector)
             .FirstOrDefaultAsync(token);
 
-    public Task<bool> IsOrganizerOfTournament(Guid organizerId, Guid tournamentId, CancellationToken token = default) =>
+    public async Task<IReadOnlyCollection<TProjection>> GetStages<TProjection>(
+        Guid tournamentId, 
+        Expression<Func<TournamentStageBase, TProjection>> selector, 
+        CancellationToken token = default) {
+        var stages = await dbContext.Set<TournamentStageBase>()
+            .Where(x => x.Id == tournamentId)
+            .Select(selector)
+            .ToListAsync(token);
+        
+        return stages;
+    }
+
+    public Task<bool> IsOrganizerOfTournament(
+        Guid organizerId, Guid tournamentId, 
+        CancellationToken token = default) =>
         dbContext.Tournaments
             .Where(x => x.Id == tournamentId)
             .Where(x => x.OrganizerPermissions.Any(o => o.UserId == organizerId))
             .AnyAsync(token);
-    
+
+    public async Task<IReadOnlyCollection<OrganizerPermission>> GetOrganizerPermissions(Guid tournamentId, CancellationToken token = default) {
+        var permissions = await dbContext.Set<OrganizerPermission>()
+            .AsNoTracking()
+            .Where(x => x.TournamentId == tournamentId)
+            .ToListAsync(token);
+
+        return permissions;
+    }
+
     public async Task<IReadOnlyCollection<TProjection>> GetTeams<TProjection>(
-        IEnumerable<Guid> teamIds, 
+        Expression<Func<TournamentTeam, bool>> filter,
         Expression<Func<TournamentTeam, TProjection>> selector,
         CancellationToken token = default) {
         var teams = await dbContext.Set<TournamentTeam>()
             .AsNoTracking()
-            .Where(x => teamIds.Contains(x.Id))
+            .Where(filter)
             .Select(selector)
             .ToListAsync(token);
         

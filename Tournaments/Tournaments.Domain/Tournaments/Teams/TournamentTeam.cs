@@ -64,7 +64,7 @@ public class TournamentTeam {
         Guid tournamentTeamMemberId, string nickname, string? avatarUrl,
         TournamentTeamMemberRole role, Guid initiatorId) {
         if (members.All(x => x.Id != initiatorId)) {
-            throw ExceptionFactories.TournamentTeam.Conflict("NoPermission", "No permission");
+            throw ExceptionFactories.TournamentTeam.Unauthorized("NoPermission", "No permission");
         }
         
         var member = members.FirstOrDefault(x => x.Id == tournamentTeamMemberId);

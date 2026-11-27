@@ -16,7 +16,7 @@ public class TeamsService(
     ITournamentsQueryRepository tournamentsRepository,
     ITeamsRepository teamsRepository, 
     IUnitOfWork unitOfWork) {
-    public async Task Create(TeamEditModel editModel, CancellationToken token = default) {
+    public async Task<Guid> Create(TeamEditModel editModel, CancellationToken token = default) {
         Guid creatorId = userContext.GetUserId();
 
         var team = new Team(editModel.Tag, editModel.Title, editModel.LogotypeUrl, editModel.Region, creatorId);
@@ -24,10 +24,12 @@ public class TeamsService(
         teamsRepository.Insert(team);
         
         await unitOfWork.SaveChanges(token);
+
+        return team.Id;
     }
 
     public async Task Edit(Guid teamId, TeamEditModel editModel, CancellationToken token = default) {
-        Team team = await GetTeamNoIncludes(teamId, token);
+        Team team = await GetTeamInternal(teamId, includeMembers: false, includeInvitations: false, token);
         
         Guid initiatorId = userContext.GetUserId();
         
@@ -37,7 +39,7 @@ public class TeamsService(
     }
 
     public async Task Delete(Guid teamId, CancellationToken token = default) {
-        Team team = await GetTeamNoIncludes(teamId, token);
+        Team team = await GetTeamInternal(teamId, includeMembers: false, includeInvitations: false, token);
         
         Guid initiatorId = userContext.GetUserId();
         
@@ -65,7 +67,7 @@ public class TeamsService(
     }
 
     public async Task<TeamView> GetTeam(Guid teamId, CancellationToken token = default) {
-        var team = await GetTeamIncludeMembers(teamId, token);
+        var team = await GetTeamInternal(teamId, includeMembers: true, includeInvitations: false, token);
         
         var members = team.Members
             .Select(x => new TeamMemberView(x.Id, x.Nickname, x.AvatarUrl, x.Role))
@@ -78,7 +80,7 @@ public class TeamsService(
         var existsTargetUser = await usersClient.Exists(userId, token);
 
         if (!existsTargetUser) {
-            throw ExceptionFactories.Team.Conflict("UserNotFound", "You can't invite unknown user");
+            throw ExceptionFactories.Team.Conflict("UserNotFound", "Unknown target user");
         }
         
         var currentTeamIdAtUser = await teamsRepository.GetTeamIdWithSameTeamMemberId(userId, token);
@@ -91,7 +93,7 @@ public class TeamsService(
         }
         
         Guid initiatorId = userContext.GetUserId();
-        Team team = await GetTeamIncludeInvitations(teamId, token);
+        Team team = await GetTeamInternal(teamId, includeMembers: true, includeInvitations: true, token);
         
         team.InvitePeople(initiatorId, userId, role);
         
@@ -126,27 +128,37 @@ public class TeamsService(
             .ToArray();
     }
     
-    public async Task AcceptInvitation(Guid teamId, string nickname, string? avatarUrl, CancellationToken token = default) {
-        Team team = await GetTeamIncludeInvitations(teamId, token);
+    public async Task AcceptInvitation(Guid teamId, TeamMemberEditModel editModel, CancellationToken token = default) {
+        Team team = await GetTeamInternal(teamId, includeMembers: false, includeInvitations: true, token);
         
         Guid userId = userContext.GetUserId();
-        team.AcceptInvitation(userId, nickname, avatarUrl);
+        team.AcceptInvitation(userId, editModel.Nickname, editModel.AvatarUrl);
         
         await unitOfWork.SaveChanges(token);
     }
 
-    public async Task EditMember(Guid teamId, Guid teamMemberId, TeamMemberEditModel editModel, CancellationToken token = default) {
-        Team team = await GetTeamIncludeMembers(teamId, token);
+    public async Task EditMember(Guid teamId, TeamMemberEditModel editModel, CancellationToken token = default) {
+        Team team = await GetTeamInternal(teamId, includeMembers: true, includeInvitations: false, token);
         
         Guid initiatorId = userContext.GetUserId();
         
-        team.EditMember(teamMemberId, editModel.Nickname, editModel.AvatarUrl, editModel.Role, initiatorId);
+        team.EditMember(initiatorId, editModel.Nickname, editModel.AvatarUrl);
+        
+        await unitOfWork.SaveChanges(token);
+    }
+
+    public async Task ChangeRole(Guid teamId, Guid teamMemberId, TeamMemberRole role, CancellationToken token = default) {
+        Team team = await GetTeamInternal(teamId, includeMembers: true, includeInvitations: false, token);
+        
+        Guid initiatorId = userContext.GetUserId();
+        
+        team.ChangeRole(teamMemberId, role, initiatorId);
         
         await unitOfWork.SaveChanges(token);
     }
     
     public async Task DeleteMember(Guid teamId, Guid teamMemberId, CancellationToken token = default) {
-        Team team = await GetTeamIncludeMembers(teamId, token);
+        Team team = await GetTeamInternal(teamId, includeMembers: true, includeInvitations: false, token);
         
         Guid initiatorId = userContext.GetUserId();
         team.DeleteMember(teamMemberId, initiatorId);
@@ -154,20 +166,8 @@ public class TeamsService(
         await unitOfWork.SaveChanges(token);
     }
 
-    private async Task<Team> GetTeamNoIncludes(Guid teamId, CancellationToken token) {
-        var team = await teamsRepository.GetById(teamId, token);
-
-        return team ?? throw ExceptionFactories.Team.NotFound();
-    }
-    
-    private async Task<Team> GetTeamIncludeMembers(Guid teamId, CancellationToken token) {
-        var team = await teamsRepository.GetByIdIncludeMembers(teamId, token);
-
-        return team ?? throw ExceptionFactories.Team.NotFound();
-    }
-    
-    private async Task<Team> GetTeamIncludeInvitations(Guid teamId, CancellationToken token) {
-        var team = await teamsRepository.GetByIdIncludeInvitations(teamId, token);
+    private async Task<Team> GetTeamInternal(Guid teamId, bool includeMembers, bool includeInvitations, CancellationToken token) {
+        var team = await teamsRepository.GetById(teamId, includeMembers, includeInvitations, token);
 
         return team ?? throw ExceptionFactories.Team.NotFound();
     }

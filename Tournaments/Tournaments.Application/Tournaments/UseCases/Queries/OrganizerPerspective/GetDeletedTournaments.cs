@@ -5,9 +5,9 @@ using MediatR;
 namespace Application.Tournaments.UseCases.Queries.OrganizerPerspective;
 
 public static class GetDeletedTournaments {
-    public record Request(int Page, int PageSize) : IRequest<PagedList<TournamentView>>;
+    public record Request(int Page, int PageSize) : IRequest<PagedList<TournamentCardView>>;
     
-    public record TournamentView(
+    public record TournamentCardView(
         Guid Id,
         string Title,
         string? ImageUrl,
@@ -17,13 +17,13 @@ public static class GetDeletedTournaments {
     internal sealed class Handler(
         IUserContext userContext,
         ITournamentsQueryRepository repository) 
-        : IRequestHandler<Request, PagedList<TournamentView>> {
-        public async Task<PagedList<TournamentView>> Handle(Request request, CancellationToken cancellationToken) {
+        : IRequestHandler<Request, PagedList<TournamentCardView>> {
+        public async Task<PagedList<TournamentCardView>> Handle(Request request, CancellationToken cancellationToken) {
             var organizerId = userContext.GetUserId();
 
             var response = await repository.GetDeletedTournamentsForOrganizer(
                 organizerId, 
-                x => new TournamentView(
+                x => new TournamentCardView(
                     x.Id,
                     x.Information.Title,
                     x.Information.ImageUrl,

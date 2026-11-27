@@ -24,7 +24,7 @@ public static class Cancel {
                 .IncludeOrganizerPermission(userId, OrganizerPermissionType.CancelTournament)
                 .GetById(tournamentId, cancellationToken);
             
-            tournament.Cancel(userId, request.Reason, DateTime.UtcNow);
+            tournament.Cancel(userId, DateTime.UtcNow);
 
             await scheduler.DeleteActiveJob(tournamentId, tournament.State, cancellationToken);
             

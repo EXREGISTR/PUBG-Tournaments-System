@@ -9,13 +9,13 @@ using MediatR;
 namespace Application.Tournaments.UseCases.Commands.Stages;
 
 public static class AddGroupStageAfter {
-    public record Request(Guid TournamentId, Guid? PreviousStageId) : IRequest;
+    public record Request(Guid TournamentId, Guid? PreviousStageId) : IRequest<Guid>;
     
     internal sealed class Handler(
         IUserContext userContext,
         ITournamentsRepository repository,
-        IUnitOfWork unitOfWork) : IRequestHandler<Request> {
-        public async Task Handle(Request request, CancellationToken cancellationToken) {
+        IUnitOfWork unitOfWork) : IRequestHandler<Request, Guid> {
+        public async Task<Guid> Handle(Request request, CancellationToken cancellationToken) {
             var organizerId = userContext.GetUserId();
             
             var tournament = await repository.Query()
@@ -28,6 +28,8 @@ public static class AddGroupStageAfter {
             tournament.AddStageAfter(stage, request.PreviousStageId, organizerId, DateTime.UtcNow);
             
             await unitOfWork.SaveChanges(cancellationToken);
+            
+            return stage.Id;
         }
     }
 }

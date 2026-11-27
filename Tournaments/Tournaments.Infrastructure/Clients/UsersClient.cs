@@ -5,7 +5,7 @@ namespace Infrastructure.Clients;
 
 internal sealed class UsersClient(HttpClient httpClient) : IUsersClient {
     public async Task<bool> Exists(Guid userId, CancellationToken token = default) {
-        var response = await httpClient.GetAsync($"api/users/exists?={userId}", token);
+        var response = await httpClient.GetAsync($"users/exists?userId={userId}", token);
         var existsUser = await response.Content.ReadFromJsonAsync<bool>(token);
         
         return existsUser;

@@ -17,7 +17,7 @@ namespace Infrastructure;
 
 public static class DependencyInjection {
     extension(IServiceCollection services) {
-        public IServiceCollection AddInfrastructure(IConfiguration configuration, string environment) {
+        public IServiceCollection AddInfrastructure(IConfiguration configuration) {
             var connectionString = configuration.GetConnectionString("Database");
             
             if (connectionString == null) {

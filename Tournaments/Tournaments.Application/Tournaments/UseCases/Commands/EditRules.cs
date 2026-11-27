@@ -9,20 +9,6 @@ using MediatR;
 namespace Application.Tournaments.UseCases.Commands;
 
 public static class EditRules {
-    public record RegistrationInformationDto(
-        DateTime OpeningDate,
-        TimeSpan Duration,
-        int MinimumParticipantsCount,
-        int MaximumParticipantsCount);
-
-    public enum TeamSizeType {
-        Duo, FourManSquads, FourManSquadsPlusCoach, Custom
-    }
-    
-    public record TeamSizeDto(
-        TeamSizeType Type,
-        int? CustomValue); // not null when TeamSizeType == Custom
-    
     public record Request(
         Guid TournamentId,
         TeamSizeDto TeamSize,
@@ -32,6 +18,21 @@ public static class EditRules {
         int DaysDuration,
         RegistrationInformationDto? RegistrationInformation)
         : IRequest;
+    
+    public record TeamSizeDto(
+        TeamSizeType Type,
+        int? CustomValue); // not null when TeamSizeType == Custom
+    
+    public enum TeamSizeType {
+        Duo, FourManSquads, FourManSquadsPlusCoach, Custom
+    }
+    
+    public record RegistrationInformationDto(
+        DateTime OpeningDate,
+        TimeSpan Duration,
+        int MinimumParticipantsCount,
+        int MaximumParticipantsCount);
+
     
     internal sealed class Handler(
         IUserContext userContext,

@@ -6,7 +6,7 @@ using MediatR;
 
 namespace Application.Tournaments.UseCases.Commands.Stages.Teams;
 
-public static class DeleteTeamFromStage {
+public static class RemoveTeamFromStage {
     public record Request(
         Guid TournamentId,
         Guid StageId,

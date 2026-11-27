@@ -10,7 +10,7 @@ namespace Application.Maps;
 public class MapsService(
     IMapsRepository repository, 
     IUnitOfWork unitOfWork) {
-    public async Task Create(MapEditModel editModel, CancellationToken token = default) {
+    public async Task<int> Create(MapEditModel editModel, CancellationToken token = default) {
         var exists = await repository.Exists(editModel.Title, token);
 
         if (exists) {
@@ -22,6 +22,8 @@ public class MapsService(
         repository.Insert(map);
 
         await unitOfWork.SaveChanges(token);
+        
+        return map.Id;
     }
 
     public async Task<IReadOnlyCollection<MapView>> GetActiveMaps(CancellationToken token = default) {

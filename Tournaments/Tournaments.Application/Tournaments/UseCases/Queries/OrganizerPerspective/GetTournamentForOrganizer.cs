@@ -1,10 +1,9 @@
 ﻿using Application.Common;
 using Application.Common.Repositories.Tournaments;
-using Application.Tournaments.UseCases.Queries.SharedViews;
+using Application.Tournaments.Extensions;
 using Domain.Common;
 using Domain.Common.Extensions;
 using Domain.Tournaments;
-using Domain.Tournaments.OrganizerPermissions;
 using Domain.Tournaments.ValueObjects;
 using MediatR;
 
@@ -18,15 +17,8 @@ public static class GetTournamentForOrganizer {
         TournamentInformation Information,
         TournamentRules Rules,
         TournamentState State,
-        IReadOnlyCollection<TournamentTeamView> Teams,
-        IReadOnlyCollection<TournamentStageCardView> Stages,
-        IReadOnlyCollection<OrganizerView> Organizers,
         DateTime CreatedAt,
         DateTime? LastEditedAt);
-    
-    public record OrganizerView(
-        Guid UserId,
-        IReadOnlyCollection<OrganizerPermissionType> Permissions);
 
     internal sealed class Handler(
         IUserContext userContext,
@@ -34,13 +26,7 @@ public static class GetTournamentForOrganizer {
         : IRequestHandler<Request, TournamentView> {
         public async Task<TournamentView> Handle(Request request, CancellationToken cancellationToken) {
             Guid organizerId = userContext.GetUserId();
-
-            var isOrganizer = await repository.IsOrganizerOfTournament(organizerId, request.TournamentId, cancellationToken);
-
-            if (!isOrganizer) {
-                throw ExceptionFactories.Tournament.Unauthorized(
-                    "IsNotOrganizer", "You don't have permission to use this action");
-            }
+            await repository.EnsureIsOrganizerOfTournament(request.TournamentId, organizerId, cancellationToken);
             
             TournamentView? view = await repository.GetTournament(
                 organizerId, 
@@ -49,30 +35,6 @@ public static class GetTournamentForOrganizer {
                     x.Information,
                     x.Rules,
                     x.State,
-                    x.Teams
-                        .Select(team => new TournamentTeamView(
-                            team.Id,
-                            team.Tag,
-                            team.Title,
-                            team.LogotypeUrl,
-                            team.Region,
-                            team.OriginalTeamId))
-                        .ToList(),
-                    x.Stages
-                        .Select(stage => new TournamentStageCardView(
-                            stage.Id,
-                            stage.Information.Title,
-                            stage.Order))
-                        .ToList(),
-                    x.OrganizerPermissions
-                        .GroupBy(o => o.UserId)
-                        .Select(group => 
-                            new OrganizerView(
-                                group.Key, 
-                                group
-                                    .Select(o => o.Type)
-                                    .ToList()))
-                        .ToList(),
                     x.CreatedAt,
                     x.LastEditedAt),
                 cancellationToken);

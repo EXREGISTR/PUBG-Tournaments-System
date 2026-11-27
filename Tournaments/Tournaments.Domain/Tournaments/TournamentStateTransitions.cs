@@ -123,7 +123,7 @@ public partial class Tournament {
         State = TournamentState.Completed;
     }
     
-    public void Cancel(Guid organizerId, string reason, DateTime utcNow) {       
+    public void Cancel(Guid organizerId, DateTime utcNow) {       
         EnsureHasPermission(organizerId, OrganizerPermissionType.PublishTournament);
 
         const int minHoursFromStartDateToNowForCancellation = 6;

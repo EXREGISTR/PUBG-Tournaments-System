@@ -1,6 +1,8 @@
 ﻿using System.Linq.Expressions;
 using Domain.Common;
 using Domain.Tournaments;
+using Domain.Tournaments.OrganizerPermissions;
+using Domain.Tournaments.Stages;
 using Domain.Tournaments.Teams;
 using Domain.Tournaments.ValueObjects;
 
@@ -16,6 +18,8 @@ public record TournamentsForOrganizerFilter(TournamentState? State, Region? Regi
 public record PublishedTournamentsFilter(TournamentTime Time, string? QueryString, Region? Region, TournamentTier? Tier);
 
 public interface ITournamentsQueryRepository {
+    public Task<bool> Exists(Guid tournamentId, CancellationToken token = default);
+    
     public Task<List<Guid>> GetTournamentIdsWithParticipatingTeamLaterThanNow(
         Guid teamId, CancellationToken token = default);
 
@@ -24,10 +28,21 @@ public interface ITournamentsQueryRepository {
         Expression<Func<Tournament, TProjection>> selector, 
         CancellationToken token = default);
     
-    public Task<bool> IsOrganizerOfTournament(Guid organizerId, Guid tournamentId, CancellationToken token = default);
+    public Task<IReadOnlyCollection<TProjection>> GetStages<TProjection>(
+        Guid tournamentId,
+        Expression<Func<TournamentStageBase, TProjection>> selector,
+        CancellationToken token = default);
+    
+    public Task<bool> IsOrganizerOfTournament(
+        Guid organizerId, Guid tournamentId, 
+        CancellationToken token = default);
+
+    public Task<IReadOnlyCollection<OrganizerPermission>> GetOrganizerPermissions(
+        Guid tournamentId,
+        CancellationToken token = default);
     
     public Task<IReadOnlyCollection<TTeamProjection>> GetTeams<TTeamProjection>(
-        IEnumerable<Guid> teamIds,
+        Expression<Func<TournamentTeam, bool>> filter,
         Expression<Func<TournamentTeam, TTeamProjection>> selector,
         CancellationToken token = default);
     

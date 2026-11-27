@@ -44,7 +44,9 @@ public static class GetMatches {
                 cancellationToken);
 
             var winningTeams = await tournamentsRepository.GetTeams(
-                rawMatches.Select(x => x.WinningTeamId),
+                x => rawMatches
+                    .Select(match => match.WinningTeamId)
+                    .Contains(x.Id),
                 x => new WinningTeamView(x.Id, x.Title, x.LogotypeUrl, x.OriginalTeamId),
                 cancellationToken);
             

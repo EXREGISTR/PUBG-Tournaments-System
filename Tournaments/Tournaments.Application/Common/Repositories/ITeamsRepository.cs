@@ -12,9 +12,11 @@ public interface ITeamsRepository {
     
     public Task<Guid?> GetTeamIdWithSameTeamMemberId(Guid teamMemberId, CancellationToken cancellationToken = default);
     
-    public Task<Team?> GetById(Guid id, CancellationToken cancellationToken = default);
-    public Task<Team?> GetByIdIncludeMembers(Guid id, CancellationToken cancellationToken = default);
-    public Task<Team?> GetByIdIncludeInvitations(Guid teamId, CancellationToken cancellationToken = default);
+    public Task<Team?> GetById(
+        Guid id, 
+        bool includeMembers,
+        bool includeInvitations, 
+        CancellationToken cancellationToken = default);
     
     public Task<IReadOnlyCollection<InvitationForTeam>> GetInvitations(
         Expression<Func<InvitationForTeam, bool>> filter, 

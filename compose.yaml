@@ -1,7 +1,13 @@
 ﻿services:
-  testproject:
-    image: testproject
+  tournaments.api:
+    image: tournaments.api
     build:
       context: .
-      dockerfile: TestProject/Dockerfile
+      dockerfile: Tournaments/Tournaments.API/Dockerfile
+
+  usersservice:
+    image: usersservice
+    build:
+      context: .
+      dockerfile: Users/UsersService/Dockerfile
 

@@ -14,7 +14,8 @@ public static class DistributeQualifiedTeamsRandomlyInGroupStage {
     internal sealed class Handler(
         IUserContext userContext,
         ITournamentsRepository tournamentsRepository,
-        IUnitOfWork unitOfWork) : IRequestHandler<Request> {
+        IUnitOfWork unitOfWork) 
+        : IRequestHandler<Request> {
         public async Task Handle(Request request, CancellationToken cancellationToken) {
             var (tournamentId, stageId) = request;
             var organizerId = userContext.GetUserId();

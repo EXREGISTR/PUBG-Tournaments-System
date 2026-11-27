@@ -1,6 +1,5 @@
 ﻿using Application.Common;
 using Application.Common.Repositories.Tournaments;
-using Domain.Common;
 using Domain.Tournaments;
 using Domain.Tournaments.ValueObjects;
 using MediatR;
@@ -12,9 +11,7 @@ public static class Create {
         string Title,
         string? Description,
         string? ImageUrl, 
-        PrizeFond? PrizeFond,
-        Region Region, 
-        TournamentTier? Tier) 
+        PrizeFond? PrizeFond) 
         : IRequest<Guid>;
     
     internal sealed class Handler(

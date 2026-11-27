@@ -1,6 +1,8 @@
 ﻿using Application.Common.Repositories.Tournaments;
+using Application.Tournaments.Extensions;
 using Domain.Common;
 using Domain.Common.Extensions;
+using Domain.Tournaments;
 using Domain.Tournaments.Stages;
 using Domain.Tournaments.Stages.ValueObjects;
 using MediatR;
@@ -8,7 +10,7 @@ using MediatR;
 namespace Application.Tournaments.UseCases.Queries.UserPerspective.Stages;
 
 public static class GetStage {
-    public record Request(Guid StageId) : IRequest<TournamentStageView>;
+    public record Request(Guid TournamentId, Guid StageId) : IRequest<TournamentStageView>;
     
     public record TournamentStageView(
         Guid Id,
@@ -22,11 +24,16 @@ public static class GetStage {
     public record CommonStageParameters(int MaxTeamsCount) : StageAdditiveParameters;
     
     internal sealed class Handler(
+        ITournamentsQueryRepository tournamentsRepository,
         ITournamentStagesQueryRepository stagesRepository) 
         : IRequestHandler<Request, TournamentStageView> {
         public async Task<TournamentStageView> Handle(Request request, CancellationToken cancellationToken) {
-            var stage = await stagesRepository
-                .GetById(request.StageId, cancellationToken);
+            await tournamentsRepository.EnsureBetweenStates(
+                request.TournamentId, 
+                TournamentState.Published, TournamentState.Completed,
+                cancellationToken);
+            
+            var stage = await stagesRepository.GetById(request.StageId, cancellationToken);
 
             if (stage == null) throw ExceptionFactories.TournamentStage.NotFound();
 
