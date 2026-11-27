@@ -1,3 +1,4 @@
+using API;
 using Application;
 using Infrastructure;
 using JwtAuth;
@@ -12,6 +13,9 @@ builder.Services.AddAuthorization();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddControllers();
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<UserContext>();
 
 var app = builder.Build();
 
