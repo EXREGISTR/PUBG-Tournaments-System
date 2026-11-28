@@ -8,7 +8,10 @@ namespace JwtAuth;
 
 public static class AuthorizationExtensions {
     public static IServiceCollection AddJwtAuthentication(this IServiceCollection services, IConfiguration configuration) {
-        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        services.AddAuthentication(options => {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
             .AddJwtBearer(options => {
                 var config = configuration.GetSection("Jwt");
                 var secretKey = config["SecretKey"] ?? throw new NullReferenceException("No secret key found");

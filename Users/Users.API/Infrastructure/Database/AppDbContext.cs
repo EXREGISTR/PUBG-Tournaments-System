@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Users.API.Entities;
@@ -7,7 +6,7 @@ using Users.API.Entities;
 namespace Users.API.Infrastructure.Database;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) 
-    : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options) {
+    : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>(options) {
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder builder) {

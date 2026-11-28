@@ -1,8 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Users.API.Application;
 using Users.API.Entities;
-using Users.API.Infrastructure;
 using Users.API.Infrastructure.Database;
 using Users.API.Infrastructure.Jwt;
 
@@ -16,13 +14,14 @@ public static class DependencyInjection {
 
         public IServiceCollection AddConfiguredIdentity() {
             services
-                .AddIdentity<ApplicationUser, IdentityRole>(options => {
+                .AddIdentityCore<ApplicationUser>(options => {
                     options.Password.RequiredLength = 8;
                     options.Password.RequireDigit = true;
                     options.Password.RequireUppercase = true;
                     options.Password.RequireLowercase = true;
                     options.Password.RequireNonAlphanumeric = true;
                 })
+                .AddRoles<ApplicationRole>()
                 .AddEntityFrameworkStores<AppDbContext>();
             
             return services;

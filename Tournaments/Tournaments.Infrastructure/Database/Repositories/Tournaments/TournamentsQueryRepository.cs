@@ -66,13 +66,21 @@ internal sealed class TournamentsQueryRepository(AppDbContext dbContext) : ITour
         Expression<Func<TournamentTeam, TProjection>> selector,
         CancellationToken token = default) {
         var teams = await dbContext.Set<TournamentTeam>()
-            .AsNoTracking()
             .Where(filter)
             .Select(selector)
             .ToListAsync(token);
         
         return teams;
     }
+
+    public Task<TTeamProjection?> GetTeam<TTeamProjection>(
+        Guid tournamentTeamId,
+        Expression<Func<TournamentTeam, TTeamProjection>> selector, 
+        CancellationToken token = default) =>
+        dbContext.Set<TournamentTeam>()
+            .Where(x => x.Id == tournamentTeamId)
+            .Select(selector)
+            .FirstOrDefaultAsync(token);
 
     public async Task<PagedList<TProjection>> GetPublishedTournaments<TProjection>(
         PublishedTournamentsFilter filter, 

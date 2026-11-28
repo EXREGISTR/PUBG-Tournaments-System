@@ -60,7 +60,12 @@ public static class DependencyInjection {
             services.AddQuartz(quartz => {
                 quartz.UsePersistentStore(store => {
                     store.UsePostgres(connectionString);
+                    store.UsePostgres(builder => {
+                        builder.ConnectionString = connectionString;
+                        builder.TablePrefix = "quartz.qrtz_";
+                    });
                     store.UseNewtonsoftJsonSerializer();
+                    store.PerformSchemaValidation = true;
                 });
             });
 

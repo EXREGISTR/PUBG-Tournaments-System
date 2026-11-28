@@ -1,5 +1,6 @@
 using JwtAuth;
 using Users.API;
+using Users.API.Infrastructure.Database;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,12 +14,20 @@ builder.Services
     .AddConfiguredIdentity()
     .AddControllers();
 
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => {
+    options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+    options.AddOperationTransformer<BearerSecurityRequirementOperationTransformer>();
+});
 
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment()) {
     app.MapOpenApi();
+    app.UseSwaggerUI(options => {
+        options.SwaggerEndpoint("/openapi/v1.json", "TournamentsService API");
+    });
+    
+    DatabaseMigrator.Migrate(app.Services);
 }
 
 app.UseHttpsRedirection();

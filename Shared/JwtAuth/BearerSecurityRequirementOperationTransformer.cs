@@ -1,0 +1,28 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.OpenApi;
+using Microsoft.OpenApi;
+
+namespace JwtAuth;
+
+public sealed class BearerSecurityRequirementOperationTransformer : IOpenApiOperationTransformer {
+    public Task TransformAsync(
+        OpenApiOperation operation, 
+        OpenApiOperationTransformerContext context, 
+        CancellationToken cancellationToken) {
+        var hasAuthorize = context.Description.ActionDescriptor.EndpointMetadata
+            .OfType<IAuthorizeData>()
+            .Any();
+
+        if (!hasAuthorize) return Task.CompletedTask;
+        
+        operation.Security ??= new List<OpenApiSecurityRequirement>();
+
+        var schemeRef = new OpenApiSecuritySchemeReference("Bearer", context.Document);
+
+        operation.Security.Add(new OpenApiSecurityRequirement {
+            { schemeRef, [] }
+        });
+
+        return Task.CompletedTask;
+    }
+}

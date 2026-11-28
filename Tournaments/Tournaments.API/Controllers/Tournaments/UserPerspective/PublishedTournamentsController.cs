@@ -31,7 +31,29 @@ public class PublishedTournamentsController(ISender sender) : ControllerBase {
         var tournament = await sender.Send(request, token);
         return Ok(tournament);
     }
-
+    
+    
+    [HttpGet("{tournamentId:guid}/teams")]
+    [ProducesResponseType<TournamentTeamView>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> GetTeams(Guid tournamentId, CancellationToken token) {
+        var request = new GetTeams.Request(tournamentId);
+        var teams = await sender.Send(request, token);
+        return Ok(teams);
+    }
+    
+    [HttpGet("teams/{tournamentTeamId:guid}")]
+    [ProducesResponseType<GetTeam.TeamView>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> GetTeam(Guid tournamentTeamId, CancellationToken token) {
+        var request = new GetTeam.Request(tournamentTeamId);
+        var team = await sender.Send(request, token);
+        return Ok(team);
+    }
+    
+    
     [HttpGet("{tournamentId:guid}/stages")]
     [ProducesResponseType<TournamentStageCardView[]>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -48,16 +70,6 @@ public class PublishedTournamentsController(ISender sender) : ControllerBase {
         var request = new GetStage.Request(tournamentId, stageId);
         var stage = await sender.Send(request, token);
         return Ok(stage);
-    }
-    
-    [HttpGet("{tournamentId:guid}/teams")]
-    [ProducesResponseType<GetStage.TournamentStageView>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> GetTeams(Guid tournamentId, CancellationToken token) {
-        var request = new GetTeams.Request(tournamentId);
-        var teams = await sender.Send(request, token);
-        return Ok(teams);
     }
     
     [HttpGet("{tournamentId:guid}/stages/{stageId:guid}/teams")]

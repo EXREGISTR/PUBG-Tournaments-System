@@ -1,9 +1,12 @@
 ﻿using Application.Maps;
 using Application.Maps.DTOs;
+using JwtAuth;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 
+[Authorize(Roles = $"{nameof(UserRole.Admin)}, {nameof(UserRole.Superuser)}")]
 [ApiController]
 [Route("maps")]
 public class MapsController(MapsService mapsService) : ControllerBase {
@@ -21,7 +24,7 @@ public class MapsController(MapsService mapsService) : ControllerBase {
     [HttpGet]
     [ProducesResponseType<MapView[]>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetMap(CancellationToken token) {
+    public async Task<IActionResult> GetMaps(CancellationToken token) {
         var maps = await mapsService.GetActiveMaps(token);
         return Ok(maps);
     }

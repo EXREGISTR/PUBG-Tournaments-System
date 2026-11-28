@@ -76,7 +76,8 @@ public class TeamsService(
         return new TeamView(teamId, team.Tag, team.Title, team.LogotypeUrl, team.Region, members);
     }
 
-    public async Task InvitePeople(Guid teamId, Guid userId, TeamMemberRole role, CancellationToken token = default) {
+    public async Task InvitePeople(Guid teamId, InvitePeopleForTeamRequest request, CancellationToken token = default) {
+        var (userId, role) = request;
         var existsTargetUser = await usersClient.Exists(userId, token);
 
         if (!existsTargetUser) {

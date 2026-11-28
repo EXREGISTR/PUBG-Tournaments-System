@@ -1,10 +1,12 @@
 using Application.Teams;
 using Application.Teams.DTOs;
 using Domain.Teams.Members;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("teams")]
 public class TeamsController(TeamsService teamsService) : ControllerBase {
@@ -40,6 +42,7 @@ public class TeamsController(TeamsService teamsService) : ControllerBase {
         return NoContent();
     }
 
+    [AllowAnonymous]
     [HttpGet("{teamId:guid}")]
     [ProducesResponseType<TeamView>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -55,10 +58,10 @@ public class TeamsController(TeamsService teamsService) : ControllerBase {
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> InvitePeople(
-        Guid teamId, 
-        [FromBody] Guid userId, [FromBody] TeamMemberRole role,
+        Guid teamId,
+        [FromBody] InvitePeopleForTeamRequest request,
         CancellationToken token) {
-        await teamsService.InvitePeople(teamId, userId, role, token);
+        await teamsService.InvitePeople(teamId, request, token);
         return NoContent();
     }
     

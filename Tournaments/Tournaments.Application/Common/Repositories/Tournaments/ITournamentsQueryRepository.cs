@@ -45,6 +45,11 @@ public interface ITournamentsQueryRepository {
         Expression<Func<TournamentTeam, bool>> filter,
         Expression<Func<TournamentTeam, TTeamProjection>> selector,
         CancellationToken token = default);
+
+    public Task<TTeamProjection?> GetTeam<TTeamProjection>(
+        Guid tournamentTeamId,
+        Expression<Func<TournamentTeam, TTeamProjection>> selector,
+        CancellationToken token = default);
     
     public Task<PagedList<TProjection>> GetPublishedTournaments<TProjection>(
         PublishedTournamentsFilter filter,
