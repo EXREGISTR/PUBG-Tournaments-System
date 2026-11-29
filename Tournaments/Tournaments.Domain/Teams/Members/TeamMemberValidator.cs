@@ -15,7 +15,7 @@ public static class TeamMemberValidator {
                 .Matches("^[a-zA-Z0-9_-]+$");
 
             RuleFor(x => x.AvatarUrl)
-                .CorrectHostAndScheme()
+                .CorrectUrl()
                 .When(x => x.AvatarUrl != null);
         }
     }

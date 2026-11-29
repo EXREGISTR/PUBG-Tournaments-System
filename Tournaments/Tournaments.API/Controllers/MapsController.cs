@@ -41,7 +41,7 @@ public class MapsController(MapsService mapsService) : ControllerBase {
         return NoContent();
     }
 
-    [HttpPut("{mapId:int}")]
+    [HttpPut("{mapId:int}/toggle-visibility")]
     [ProducesResponseType<int>(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ToggleMapVisibility(int mapId, CancellationToken token = default) {

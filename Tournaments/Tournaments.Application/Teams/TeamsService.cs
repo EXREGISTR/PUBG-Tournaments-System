@@ -19,7 +19,11 @@ public class TeamsService(
     public async Task<Guid> Create(TeamEditModel editModel, CancellationToken token = default) {
         Guid creatorId = userContext.GetUserId();
 
-        var team = new Team(editModel.Tag, editModel.Title, editModel.LogotypeUrl, editModel.Region, creatorId);
+        var creatorUsername = await usersClient.GetUsername(creatorId, token);
+        
+        var team = new Team(
+            editModel.Tag, editModel.Title, editModel.LogotypeUrl, editModel.Region, 
+            creatorId, creatorUsername);
         
         teamsRepository.Insert(team);
         
@@ -78,10 +82,16 @@ public class TeamsService(
 
     public async Task InvitePeople(Guid teamId, InvitePeopleForTeamRequest request, CancellationToken token = default) {
         var (userId, role) = request;
+        Guid initiatorId = userContext.GetUserId();
+
+        if (userId == initiatorId) {
+            throw ExceptionFactories.Team.Conflict("InvitationSelfAttempt", "You can't invite self");
+        }
+        
         var existsTargetUser = await usersClient.Exists(userId, token);
 
         if (!existsTargetUser) {
-            throw ExceptionFactories.Team.Conflict("UserNotFound", "Unknown target user");
+            throw ExceptionFactories.Team.Conflict("UnknownUser", "Unknown target user");
         }
         
         var currentTeamIdAtUser = await teamsRepository.GetTeamIdWithSameTeamMemberId(userId, token);
@@ -93,7 +103,6 @@ public class TeamsService(
                 new { CurrentTeamId = currentTeamIdAtUser });
         }
         
-        Guid initiatorId = userContext.GetUserId();
         Team team = await GetTeamInternal(teamId, includeMembers: true, includeInvitations: true, token);
         
         team.InvitePeople(initiatorId, userId, role);
@@ -111,7 +120,7 @@ public class TeamsService(
         }
         
         var invites = await teamsRepository
-            .GetInvitations(invitation => invitation.TeamId == teamId, token);
+            .GetInvitationsIncludeSender(invitation => invitation.TeamId == teamId, token);
 
         return invites
             .Select(InvitationToView)
@@ -122,7 +131,7 @@ public class TeamsService(
         CancellationToken token = default) {
         var userId = userContext.GetUserId();
         var invites = await teamsRepository
-            .GetInvitations(invitation => invitation.ReceiverId == userId, token);
+            .GetInvitationsIncludeSender(invitation => invitation.ReceiverId == userId, token);
 
         return invites
             .Select(InvitationToView)

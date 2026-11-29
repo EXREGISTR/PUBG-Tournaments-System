@@ -38,7 +38,7 @@ public static class DependencyInjection {
             
             services.AddTransient<JwtTokenGenerator>();
             services.AddOptions<JwtConfig>()
-                .BindConfiguration(JwtConfig.SectionName)
+                .BindConfiguration("Jwt")
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
             

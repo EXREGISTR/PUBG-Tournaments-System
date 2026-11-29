@@ -17,7 +17,7 @@ internal static class TeamValidator {
                 .Length(3, 20);
 
             RuleFor(x => x.LogotypeUrl)
-                .CorrectHostAndScheme()
+                .CorrectUrl()
                 .When(x => x.LogotypeUrl != null);
 
             RuleFor(x => x.Region)

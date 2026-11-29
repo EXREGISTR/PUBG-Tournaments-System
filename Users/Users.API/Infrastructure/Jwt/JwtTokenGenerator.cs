@@ -9,8 +9,6 @@ using Microsoft.IdentityModel.Tokens;
 namespace Users.API.Infrastructure.Jwt;
 
 public class JwtConfig {
-    public const string SectionName = "Jwt";
-
     [Required(ErrorMessage = "JWT Issuer is required.")]
     public string Issuer { get; init; } = string.Empty;
 

@@ -21,14 +21,17 @@ public class Team {
     
     private Team() { }
     
-    public Team(string tag, string title, string? logotypeUrl, Region region, Guid creatorId) {
+    public Team(string tag, string title, string? logotypeUrl, Region region, Guid creatorId, string creatorUsername) {
         TeamValidator.EnsureValid(tag, title, logotypeUrl, region);
 
         Id = Guid.CreateVersion7();
+        Tag = tag;
         Title = title;
         LogotypeUrl = logotypeUrl;
         Region = region;
         CreatorId = creatorId;
+        
+        members.Add(new TeamMember(creatorId, creatorUsername, null, TeamMemberRole.Manager));
     }
 
     public void InvitePeople(Guid initiatorId, Guid userId, TeamMemberRole role) {

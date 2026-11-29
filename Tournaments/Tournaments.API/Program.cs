@@ -1,12 +1,14 @@
 using API;
 using Application;
 using Application.Common;
+using GlobalExceptionHandler;
 using Infrastructure;
 using Infrastructure.Database;
 using JwtAuth;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddGlobalExceptionHandler();
 builder.Services.AddOpenApi(options => {
     options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
     options.AddOperationTransformer<BearerSecurityRequirementOperationTransformer>();
@@ -15,9 +17,10 @@ builder.Services.AddOpenApi(options => {
 builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddAuthorization();
 
-builder.Services.AddApplication();
-builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddControllers();
+builder.Services
+    .AddApplication()
+    .AddInfrastructure(builder.Configuration)
+    .AddControllers();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IUserContext, UserContext>();
@@ -33,6 +36,12 @@ if (app.Environment.IsDevelopment()) {
     DatabaseMigrator.Migrate(app.Services);
 }
 
+app.UseExceptionHandler(exceptionHandlerApp => {
+    exceptionHandlerApp.Run(async context => {
+        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        await context.Response.WriteAsync("Unhandled exception");
+    });
+});
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();

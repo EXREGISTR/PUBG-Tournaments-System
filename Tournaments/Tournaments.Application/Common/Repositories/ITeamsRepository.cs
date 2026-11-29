@@ -18,7 +18,7 @@ public interface ITeamsRepository {
         bool includeInvitations, 
         CancellationToken cancellationToken = default);
     
-    public Task<IReadOnlyCollection<InvitationForTeam>> GetInvitations(
+    public Task<IReadOnlyCollection<InvitationForTeam>> GetInvitationsIncludeSender(
         Expression<Func<InvitationForTeam, bool>> filter, 
         CancellationToken cancellationToken = default);
 }

@@ -25,6 +25,8 @@ public static class AuthorizationExtensions {
                     ValidAudience = config["Audience"],
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey))
                 };
+                
+                options.MapInboundClaims = false; 
             });
         
         return services;

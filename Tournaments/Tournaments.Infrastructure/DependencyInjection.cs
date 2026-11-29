@@ -46,11 +46,9 @@ public static class DependencyInjection {
             if (useMock) {
                 services.AddScoped<IUsersClient, MockUsersClient>();
             } else {
-                services.AddHttpClient<UsersClient>(options => {
+                services.AddHttpClient<IUsersClient, UsersClient>(options => {
                     options.BaseAddress = new Uri(baseUrl);
                 });
-                
-                services.AddScoped<IUsersClient, UsersClient>();
             }
             
             return services;

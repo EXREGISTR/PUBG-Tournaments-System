@@ -13,7 +13,7 @@ public class Map {
 
         Title = title;
         LogotypeUrl = logotypeUrl;
-        IsActive = false;
+        IsActive = true;
     }
 
     public void Edit(string title, string logotypeUrl) {

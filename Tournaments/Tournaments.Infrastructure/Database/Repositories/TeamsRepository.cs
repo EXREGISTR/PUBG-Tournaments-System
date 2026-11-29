@@ -42,11 +42,12 @@ internal sealed class TeamsRepository(AppDbContext dbContext) : ITeamsRepository
         return query.FirstOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyCollection<InvitationForTeam>> GetInvitations(
+    public async Task<IReadOnlyCollection<InvitationForTeam>> GetInvitationsIncludeSender(
         Expression<Func<InvitationForTeam, bool>> filter, 
         CancellationToken cancellationToken = default) {
         var invites = await dbContext.Set<InvitationForTeam>()
             .Where(filter)
+            .Include(x => x.Sender)
             .ToListAsync(cancellationToken);
         
         return invites;

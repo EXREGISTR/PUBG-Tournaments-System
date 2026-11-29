@@ -43,7 +43,7 @@ internal static class TournamentInformationValidator {
                 .When(x => x.Description != null);
 
             RuleFor(x => x.ImageUrl)
-                .CorrectHostAndScheme()
+                .CorrectUrl()
                 .When(x => x.ImageUrl != null);
 
             RuleFor(x => x.PrizeFond)

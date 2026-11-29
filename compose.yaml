@@ -1,17 +1,5 @@
 ﻿services:
-  database:
-    image: postgres:16
-    container_name: Database
-    ports:
-      - "5432:5432"
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-  
   tournaments.api:
-    image: tournaments.api
     build:
       context: .
       dockerfile: Tournaments/Tournaments.API/Dockerfile
@@ -21,12 +9,13 @@
       - "8081:8081"
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
+      - UsersClient__UseMock=false
+      - UsersClient__BaseUrl=http://users.api:8080
       - ConnectionStrings__Database=Host=database;Port=5432;Database=TournamentsDatabase;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
     depends_on:
       - database
   
   users.api:
-    image: users.api
     build:
       context: .
       dockerfile: Users/Users.API/Dockerfile
@@ -41,5 +30,60 @@
     depends_on:
       - database
   
+  files.api:
+    build:
+      context: .
+      dockerfile: Files/Files.API/Dockerfile
+    container_name: FilesService
+    ports:
+      - "8086:8080"
+      - "8087:8081"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - Minio__AccessKey=${MinioAccessKey}
+      - Minio__SecretKey=${MinioSecretKey}
+      - Jwt__SecretKey=${JwtSecret}
+    depends_on:
+      minio-init: 
+        condition: service_completed_successfully
+      
+  database:
+    image: postgres:16
+    container_name: Database
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  minio:
+    image: pgsty/silo:latest
+    container_name: minio
+    ports:
+      - "9000:9000" # API (для доступа к файлам)
+      - "9001:9001" # Web-консоль для управления
+    environment:
+      MINIO_ROOT_USER: ${MinioAccessKey}
+      MINIO_ROOT_PASSWORD: ${MinioSecretKey}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+       
+  minio-init:
+    image: pgsty/mc:latest
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      /usr/bin/mc alias set myminio http://minio:9000 ${MinioAccessKey} ${MinioSecretKey};
+      /usr/bin/mc mb myminio/photos --ignore-existing;
+      /usr/bin/mc anonymous set download myminio/photos;
+      exit 0;
+      "
+      
 volumes:
   postgres_data:
+  minio_data:  
+

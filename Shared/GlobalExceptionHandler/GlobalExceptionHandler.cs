@@ -33,8 +33,8 @@ internal sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> log
         problemDetails.Extensions["traceId"] = httpContext.TraceIdentifier;
         httpContext.Response.StatusCode = problemDetails.Status!.Value;
         
+        httpContext.Response.ContentType = "application/json";
         await httpContext.Response.WriteAsync(JsonSerializer.Serialize(problemDetails), cancellationToken);
-        
         return true;
     }
 

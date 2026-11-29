@@ -15,7 +15,7 @@ public static class MapValidator {
 
             RuleFor(x => x.LogotypeUrl)
                 .NotEmpty()
-                .CorrectHostAndScheme();
+                .CorrectUrl();
         }
     }
     
