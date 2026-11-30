@@ -96,7 +96,7 @@ public partial class Tournament {
                 "You can start tournament only after publication");
         }
 
-        if (Rules.IsNotSupportRegistration()) {
+        if (Rules.IsSupportRegistration()) {
             if (State != TournamentState.RegistrationClosed) {
                 throw ExceptionFactories.Tournament.Conflict(
                     TournamentErrorCodes.AlreadyWasStarted, 
@@ -124,11 +124,17 @@ public partial class Tournament {
     }
     
     public void Cancel(Guid organizerId, DateTime utcNow) {       
-        EnsureHasPermission(organizerId, OrganizerPermissionType.PublishTournament);
+        EnsureHasPermission(organizerId, OrganizerPermissionType.CancelTournament);
 
-        const int minHoursFromStartDateToNowForCancellation = 6;
-        
         if (State == TournamentState.Cancelled) return;
+        
+        if (State == TournamentState.Draft) {
+            throw ExceptionFactories.Tournament.Conflict(
+                "IsDraft",
+                "You can't cancel draft tournament");
+        }
+        
+        const int minHoursFromStartDateToNowForCancellation = 6;
         
         if (State is TournamentState.RegistrationOpened or TournamentState.RegistrationClosed 
             && Rules.StartDate > utcNow.AddHours(minHoursFromStartDateToNowForCancellation)) {

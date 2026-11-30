@@ -67,6 +67,9 @@ internal class TournamentsScheduler(ISchedulerFactory schedulerFactory) : ITourn
         CancellationToken cancellationToken = default) =>
         ScheduleJob<CompleteTournamentJob>(CreateCompleteTournamentJobKey, tournamentId, startAt, cancellationToken);
 
+    public Task DeleteCompletingTournamentJob(Guid tournamentId, CancellationToken cancellationToken = default) => 
+        DeleteJob(CreateCompleteTournamentJobKey(tournamentId), cancellationToken);
+
 
     private async Task DeleteJob(JobKey jobKey, CancellationToken cancellationToken = default) {
         var scheduler = await schedulerFactory.GetScheduler(cancellationToken);

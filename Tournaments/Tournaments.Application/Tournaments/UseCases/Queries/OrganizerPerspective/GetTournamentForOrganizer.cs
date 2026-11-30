@@ -29,7 +29,7 @@ public static class GetTournamentForOrganizer {
             await repository.EnsureIsOrganizerOfTournament(request.TournamentId, organizerId, cancellationToken);
             
             TournamentView? view = await repository.GetTournament(
-                organizerId, 
+                request.TournamentId, 
                 x => new TournamentView(
                     x.Id,
                     x.Information,

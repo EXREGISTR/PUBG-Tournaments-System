@@ -1,4 +1,5 @@
 ﻿using Application.Common;
+using Application.Common.Clients;
 using Application.Common.Repositories.Tournaments;
 using Application.Tournaments.Extensions;
 using Domain.Tournaments.OrganizerPermissions;
@@ -14,14 +15,17 @@ public static class AddPermissionsForOrganizer {
     
     internal sealed class Handler(
         IUserContext userContext,
+        IUsersClient usersClient,
         ITournamentsRepository tournamentsRepository, 
         IUnitOfWork unitOfWork) 
         : IRequestHandler<Request> {
         public async Task Handle(Request request, CancellationToken cancellationToken) {
-            var assignerId = userContext.GetUserId();
-            
             var (tournamentId, targetOrganizerId, permissions) = request;
             
+            await usersClient.EnsureExistsUser(targetOrganizerId, cancellationToken);
+            
+            var assignerId = userContext.GetUserId();
+
             var tournament = await tournamentsRepository.Query()
                 .IncludeOrganizerPermissions(x => 
                     (x.UserId == assignerId && permissions.Append(OrganizerPermissionType.PermissionsManagement).Contains(x.Type)) || 

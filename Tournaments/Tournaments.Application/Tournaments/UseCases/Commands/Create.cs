@@ -23,7 +23,7 @@ public static class Create {
             var utcNow = DateTime.UtcNow;
             
             var content = new TournamentInformation(request.Title, request.Description, request.ImageUrl, request.PrizeFond);
-            var rules = TournamentRules.CreateDefault();
+            var rules = TournamentRules.CreateDefault(utcNow);
             
             var tournament = new Tournament(content, rules, userContext.GetUserId(), utcNow);
             

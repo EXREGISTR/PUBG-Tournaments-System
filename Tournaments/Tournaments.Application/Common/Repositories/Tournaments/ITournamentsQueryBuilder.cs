@@ -9,6 +9,7 @@ namespace Application.Common.Repositories.Tournaments;
 
 public interface ITournamentsQueryBuilder {
     public ITournamentsQueryBuilder AsSplitQuery();
+    public ITournamentsQueryBuilder IgnoreQueryFilters();
     
     public ITournamentsQueryBuilder IncludeTeams(
         Expression<Func<TournamentTeam, bool>>? filter = null,

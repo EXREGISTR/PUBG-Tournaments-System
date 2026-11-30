@@ -20,11 +20,16 @@ internal class TournamentsQueryBuilder : ITournamentsQueryBuilder {
     private IQueryable<Tournament> mainQuery;
 
     public TournamentsQueryBuilder(DbSet<Tournament> dbSet) {
-        mainQuery = dbSet.AsNoTracking();
+        mainQuery = dbSet.AsQueryable();
     }
 
     public ITournamentsQueryBuilder AsSplitQuery() {
         mainQuery = mainQuery.AsSplitQuery();
+        return this;
+    }
+
+    public ITournamentsQueryBuilder IgnoreQueryFilters() {
+        mainQuery = mainQuery.IgnoreQueryFilters();
         return this;
     }
 

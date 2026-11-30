@@ -24,7 +24,7 @@ public record TournamentRules {
         int daysDuration,
         RegistrationInformation? registrationInformation,
         DateTime utcNow) {
-        EnsureValid(startDate, region, tier, utcNow);
+        EnsureValid(startDate, daysDuration, region, tier, utcNow);
         
         TeamSize = teamSize;
         Region = region;
@@ -33,8 +33,15 @@ public record TournamentRules {
         EndDate = startDate.AddDays(daysDuration);
     }
 
-    private static void EnsureValid(DateTime startDate, Region region, TournamentTier? tier, DateTime utcNow) {
-        var errors = new List<(string FieldName, ICollection<string> Error)>(); 
+    private static void EnsureValid(
+        DateTime startDate, int daysDuration, 
+        Region region, TournamentTier? tier,
+        DateTime utcNow) {
+        var errors = new List<(string FieldName, ICollection<string> Error)>();
+
+        if (daysDuration is < 0 or > 365) {
+            errors.Add(("DaysDuration", ["Days duration must be [0;365]"]));
+        }
         
         if (region != Region.Global && tier == TournamentTier.S) {
             errors.Add((nameof(Tier), ["Tier can't be S when tournament is not global"]));
@@ -51,11 +58,14 @@ public record TournamentRules {
     public bool IsNotSupportRegistration() => !IsSupportRegistration();
     public bool IsSupportRegistration() => RegistrationInfo != null;
 
-    public static TournamentRules CreateDefault() {
+    public static TournamentRules CreateDefault(DateTime utcNow) {
+        var startDate = utcNow.AddMonths(1);
         return new TournamentRules {
             TeamSize = TournamentTeamSize.FourManSquads,
             Region = Region.Cis,
             RegistrationInfo = null,
+            StartDate = startDate,
+            EndDate = startDate.AddDays(7),
             Tier = TournamentTier.A
         };
     }

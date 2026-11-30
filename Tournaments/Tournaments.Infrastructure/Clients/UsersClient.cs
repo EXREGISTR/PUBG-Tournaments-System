@@ -1,4 +1,6 @@
 ﻿using System.Net.Http.Json;
+using Application.Common;
+using Application.Common.Clients;
 using Application.Teams;
 
 namespace Infrastructure.Clients;

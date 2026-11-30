@@ -4,10 +4,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Files.API;
 
-[Authorize]
 [ApiController]
 [Route("files")]
 public class FilesController(MinioStorage storage) : ControllerBase {
+    [Authorize]
     [HttpPost("upload")]
     public async Task<IActionResult> Upload(IFormFile file) {
         if (file.Length == 0) {

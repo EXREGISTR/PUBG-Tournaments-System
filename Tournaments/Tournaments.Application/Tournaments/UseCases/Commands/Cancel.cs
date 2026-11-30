@@ -7,7 +7,7 @@ using MediatR;
 namespace Application.Tournaments.UseCases.Commands;
 
 public static class Cancel {
-    public record Request(Guid TournamentId, string Reason) : IRequest;
+    public record Request(Guid TournamentId) : IRequest;
     
     internal sealed class Handler(
         IUserContext userContext,
@@ -24,9 +24,11 @@ public static class Cancel {
                 .IncludeOrganizerPermission(userId, OrganizerPermissionType.CancelTournament)
                 .GetById(tournamentId, cancellationToken);
             
+            var state = tournament.State;
+            
             tournament.Cancel(userId, DateTime.UtcNow);
 
-            await scheduler.DeleteActiveJob(tournamentId, tournament.State, cancellationToken);
+            await scheduler.DeleteActiveJob(tournamentId, state, tournament.Rules.IsSupportRegistration(), cancellationToken);
             
             await unitOfWork.SaveChanges(cancellationToken);
         }

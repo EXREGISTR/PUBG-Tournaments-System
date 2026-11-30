@@ -1,4 +1,5 @@
 ﻿using Application.Common;
+using Application.Common.Clients;
 using Application.Common.Repositories;
 using Application.Common.Repositories.Tournaments;
 using Application.Teams.DTOs;
@@ -88,11 +89,7 @@ public class TeamsService(
             throw ExceptionFactories.Team.Conflict("InvitationSelfAttempt", "You can't invite self");
         }
         
-        var existsTargetUser = await usersClient.Exists(userId, token);
-
-        if (!existsTargetUser) {
-            throw ExceptionFactories.Team.Conflict("UnknownUser", "Unknown target user");
-        }
+        await usersClient.EnsureExistsUser(userId, token);
         
         var currentTeamIdAtUser = await teamsRepository.GetTeamIdWithSameTeamMemberId(userId, token);
         

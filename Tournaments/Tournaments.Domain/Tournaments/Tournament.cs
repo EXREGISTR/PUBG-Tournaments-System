@@ -132,7 +132,7 @@ public partial class Tournament : AggregateRoot {
         const int delayBeforeEditInMinutes = 1;
         
         if (LastEditedAt == null 
-            || LastEditedAt.Value.AddMinutes(delayBeforeEditInMinutes) >= utcNow) return;
+            || LastEditedAt.Value.AddMinutes(delayBeforeEditInMinutes) < utcNow) return;
 
         throw ExceptionFactories.Tournament.Conflict(
             TournamentErrorCodes.FrequentEditing, 

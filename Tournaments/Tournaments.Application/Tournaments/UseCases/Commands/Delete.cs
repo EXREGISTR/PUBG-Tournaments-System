@@ -27,9 +27,10 @@ public static class Delete {
             
             var tournament = await query.GetById(tournamentId, cancellationToken);
             
+            var state = tournament.State;
             tournament.Delete(userId, DateTime.UtcNow);
             
-            await scheduler.DeleteActiveJob(tournamentId, tournament.State, cancellationToken);
+            await scheduler.DeleteActiveJob(tournamentId, state, tournament.Rules.IsSupportRegistration(), cancellationToken);
             
             await unitOfWork.SaveChanges(cancellationToken);
         }

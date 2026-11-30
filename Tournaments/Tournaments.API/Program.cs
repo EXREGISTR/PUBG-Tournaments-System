@@ -5,11 +5,17 @@ using GlobalExceptionHandler;
 using Infrastructure;
 using Infrastructure.Database;
 using JwtAuth;
+using Microsoft.AspNetCore.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddGlobalExceptionHandler();
 builder.Services.AddOpenApi(options => {
+    options.CreateSchemaReferenceId = (typeInfo) => 
+        typeInfo.Type.IsNested && typeInfo.Type.FullName is { } fullName
+            ? fullName.Replace('+', '.')
+            : OpenApiOptions.CreateDefaultSchemaReferenceId(typeInfo);
+    
     options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
     options.AddOperationTransformer<BearerSecurityRequirementOperationTransformer>();
 });

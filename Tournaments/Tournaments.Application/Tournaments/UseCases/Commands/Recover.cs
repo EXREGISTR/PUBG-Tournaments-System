@@ -21,6 +21,7 @@ public static class Recover {
             
             var tournament = await repository
                 .Query()
+                .IgnoreQueryFilters()
                 .IncludeOrganizerPermission(userId, OrganizerPermissionType.DeleteTournament)
                 .GetById(tournamentId, cancellationToken);
             

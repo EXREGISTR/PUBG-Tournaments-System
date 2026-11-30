@@ -13,4 +13,5 @@ public interface ITournamentsScheduler {
     public Task DeleteStartingTournamentJob(Guid tournamentId, CancellationToken cancellationToken = default);
     
     public Task ScheduleCompletingTournamentJob(Guid tournamentId, DateTimeOffset startAt, CancellationToken cancellationToken = default);
+    public Task DeleteCompletingTournamentJob(Guid tournamentId, CancellationToken cancellationToken = default);
 }
