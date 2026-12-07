@@ -129,13 +129,13 @@ public partial class Tournament : AggregateRoot {
     }
     
     private void EnsureCanEdit(DateTime utcNow) { 
-        const int delayBeforeEditInMinutes = 1;
+        const int delayBeforeEditInSeconds = 5;
         
         if (LastEditedAt == null 
-            || LastEditedAt.Value.AddMinutes(delayBeforeEditInMinutes) < utcNow) return;
+            || LastEditedAt.Value.AddSeconds(delayBeforeEditInSeconds) < utcNow) return;
 
         throw ExceptionFactories.Tournament.Conflict(
             TournamentErrorCodes.FrequentEditing, 
-            $"You are editing too frequently. The acceptable editing frequency is {delayBeforeEditInMinutes} minutes per time");
+            $"You are editing too frequently. The acceptable editing frequency is {delayBeforeEditInSeconds} seconds per time");
     }
 }

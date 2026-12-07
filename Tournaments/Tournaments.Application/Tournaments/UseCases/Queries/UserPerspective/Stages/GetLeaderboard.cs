@@ -64,7 +64,7 @@ public static class GetLeaderboard {
                     cancellationToken);
 
             var qualificationRanges = await stagesRepository
-                .GetQualificationRanges(request.StageId, cancellationToken);
+                .GetQualificationRangesIncludeNextStage(request.StageId, cancellationToken);
 
             var includeAdditivePoints = request.Groups.Length == 0;
             

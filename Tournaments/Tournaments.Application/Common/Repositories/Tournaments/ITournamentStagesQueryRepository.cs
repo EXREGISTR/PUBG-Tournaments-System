@@ -35,7 +35,7 @@ public interface ITournamentStagesQueryRepository {
         Expression<Func<Match, bool>>? filter = null,
         CancellationToken token = default); 
     
-    public Task<IReadOnlyCollection<QualificationRange>> GetQualificationRanges(
+    public Task<IReadOnlyCollection<QualificationRange>> GetQualificationRangesIncludeNextStage(
         Guid stageId, CancellationToken token = default);
 
     public Task<IReadOnlyCollection<TournamentStageTeam>> GetTeamsIncludeTournamentTeam(

@@ -41,13 +41,13 @@ public class TournamentStageQualificationRangesController(ISender sender) : Cont
     }
     
     [HttpGet]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<GetQualificationRanges.QualificationRangeView[]>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> GetRanges([FromQuery] Guid tournamentId, [FromQuery] Guid stageId, CancellationToken token) {
         var request = new GetQualificationRanges.Request(tournamentId, stageId);
-        await sender.Send(request, token);
-        return NoContent();
+        var qualificationRanges = await sender.Send(request, token);
+        return Ok(qualificationRanges);
     }
 }

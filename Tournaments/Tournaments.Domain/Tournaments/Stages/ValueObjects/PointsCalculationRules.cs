@@ -5,14 +5,14 @@ namespace Domain.Tournaments.Stages.ValueObjects;
 public record PointsCalculationRules {
     public record ParameterRule(char Action, int Value);
     
-    public ParameterRule[] PlacementRulesSortedByPlace { get; private init; } = [];
+    public List<ParameterRule> PlacementRulesSortedByPlace { get; private init; } = [];
 
     public ParameterRule KillsRule { get; private init; } = null!;
     
     private PointsCalculationRules() { }
 
     public int CalculatePlacementPoints(int place) => 
-        place <= PlacementRulesSortedByPlace.Length 
+        place <= PlacementRulesSortedByPlace.Count
             ? Calculate(PlacementRulesSortedByPlace[place - 1], place) 
             : 0;
 
@@ -58,17 +58,17 @@ public record PointsCalculationRules {
         throw ExceptionFactories.PointsCalculationRules.Validation(fieldName, errors);
     }
 
-    private static ParameterRule[] ParsePlaceRules(string[] rules) {
+    private static List<ParameterRule> ParsePlaceRules(string[] rules) {
         if (rules.Length > 100) {
             throw ExceptionFactories.PointsCalculationRules.Validation("TooManyPlaces", "Too many places. Max - 100");
         }
         
-        var mappedRules = new ParameterRule[rules.Length];
+        var mappedRules = new List<ParameterRule>(rules.Length);
 
         var errors = new List<string>();
         
         for (int index = 0; index < rules.Length; index++) {
-            var rule = rules[index - 1];
+            var rule = rules[index];
 
             char ruleAction = rule[0];
             if (ruleAction != '+' && ruleAction != '*') {
@@ -77,7 +77,7 @@ public record PointsCalculationRules {
                 string ruleValueString = rule[1..];
                 
                 if (int.TryParse(ruleValueString, out var ruleValue)) {
-                    mappedRules[index] = new ParameterRule(ruleAction, ruleValue);
+                    mappedRules.Add(new ParameterRule(ruleAction, ruleValue));
                 } else {
                     errors.Add($"Invalid value {ruleValueString} at place {index + 1}");
                 }

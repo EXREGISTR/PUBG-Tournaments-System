@@ -24,7 +24,7 @@ public class TeamsService(
         
         var team = new Team(
             editModel.Tag, editModel.Title, editModel.LogotypeUrl, editModel.Region, 
-            creatorId, creatorUsername);
+            creatorId, creatorUsername ?? $"Nickname {creatorId}");
         
         teamsRepository.Insert(team);
         
@@ -136,7 +136,7 @@ public class TeamsService(
     }
     
     public async Task AcceptInvitation(Guid teamId, TeamMemberEditModel editModel, CancellationToken token = default) {
-        Team team = await GetTeamInternal(teamId, includeMembers: false, includeInvitations: true, token);
+        Team team = await GetTeamInternal(teamId, includeMembers: true, includeInvitations: true, token);
         
         Guid userId = userContext.GetUserId();
         team.AcceptInvitation(userId, editModel.Nickname, editModel.AvatarUrl);

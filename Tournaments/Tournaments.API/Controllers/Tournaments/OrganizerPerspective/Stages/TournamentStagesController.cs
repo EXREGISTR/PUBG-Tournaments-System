@@ -35,14 +35,14 @@ public class TournamentStagesController(ISender sender) : ControllerBase {
         return CreatedAtAction(nameof(GetStage), new { tournamentId = request.TournamentId, stageId = id }, id);
     }
 
-    [HttpGet]
+    [HttpGet("{stageId:guid}")]
     [ProducesResponseType<GetStage.TournamentStageView>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetStage(
-        [FromQuery] Guid tournamentId, [FromQuery] Guid stageId, 
+        Guid stageId, 
         CancellationToken token) {
-        var request = new GetStage.Request(tournamentId, stageId);
+        var request = new GetStage.Request(stageId);
         var stage = await sender.Send(request, token);
         return Ok(stage);
     }

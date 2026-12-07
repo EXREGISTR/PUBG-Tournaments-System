@@ -10,7 +10,7 @@ using MediatR;
 namespace Application.Tournaments.UseCases.Queries.OrganizerPerspective.Stages;
 
 public static class GetStage {
-    public record Request(Guid TournamentId, Guid StageId) : IRequest<TournamentStageView>;
+    public record Request(Guid StageId) : IRequest<TournamentStageView>;
     
     public record TournamentStageView(
         Guid Id,
@@ -29,12 +29,11 @@ public static class GetStage {
         ITournamentStagesQueryRepository stagesRepository) 
         : IRequestHandler<Request, TournamentStageView> {
         public async Task<TournamentStageView> Handle(Request request, CancellationToken cancellationToken) {
-            Guid organizerId = userContext.GetUserId();
-            await tournamentsRepository.EnsureIsOrganizerOfTournament(request.TournamentId, organizerId, cancellationToken);
-            
             var stage = await stagesRepository.GetById(request.StageId, cancellationToken);
-
             if (stage == null) throw ExceptionFactories.TournamentStage.NotFound();
+            
+            Guid organizerId = userContext.GetUserId();
+            await tournamentsRepository.EnsureIsOrganizerOfTournament(stage.TournamentId, organizerId, cancellationToken);
 
             StageAdditiveParameters stageAdditiveParameters = stage switch {
                 TournamentCommonStage commonStage => new CommonStageParameters(commonStage.MaxTeamsCount),

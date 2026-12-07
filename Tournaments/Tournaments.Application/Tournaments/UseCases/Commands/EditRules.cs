@@ -20,11 +20,11 @@ public static class EditRules {
         : IRequest;
     
     public record TeamSizeDto(
-        TeamSizeType Type,
-        int? CustomValue); // not null when TeamSizeType == Custom
+        TeamSizeType? Type,
+        int? CustomValue); // not null when TeamSizeType == null
     
     public enum TeamSizeType {
-        Duo, FourManSquads, FourManSquadsPlusCoach, Custom
+        Duo, FourManSquads, FourManSquadsPlusCoach
     }
     
     public record RegistrationInformationDto(
@@ -40,12 +40,6 @@ public static class EditRules {
         IUnitOfWork unitOfWork) 
         : IRequestHandler<Request> {
         public async Task Handle(Request request, CancellationToken cancellationToken) {
-            if (request.TeamSize is { Type: TeamSizeType.Custom, CustomValue: null }) {
-                throw ExceptionFactories.TournamentRules.Validation(
-                    "TeamSize", 
-                    "You selected a custom team size but did not pass a custom value");
-            }
-            
             var tournamentId = request.TournamentId;
             
             var userId = userContext.GetUserId();
@@ -54,14 +48,19 @@ public static class EditRules {
                 .Query()
                 .IncludeOrganizerPermission(userId, OrganizerPermissionType.EditTournament)
                 .GetById(tournamentId, cancellationToken);
-            
-            var teamSize = request.TeamSize.Type switch {
-                TeamSizeType.Duo                    => TournamentTeamSize.Duo,
-                TeamSizeType.FourManSquads          => TournamentTeamSize.FourManSquads,
-                TeamSizeType.FourManSquadsPlusCoach => TournamentTeamSize.FourManSquadsPlusCoach,
-                TeamSizeType.Custom                 => TournamentTeamSize.Create(request.TeamSize.CustomValue!.Value),
-                _                                   => throw new ArgumentOutOfRangeException(nameof(request), "Unknown TeamSizeType")
-            };
+
+            TournamentTeamSize teamSize;
+
+            if (request.TeamSize.Type != null) {
+                teamSize = request.TeamSize.Type switch {
+                    TeamSizeType.Duo => TournamentTeamSize.Duo,
+                    TeamSizeType.FourManSquads => TournamentTeamSize.FourManSquads,
+                    TeamSizeType.FourManSquadsPlusCoach => TournamentTeamSize.FourManSquadsPlusCoach,
+                    _ => throw new ArgumentOutOfRangeException(nameof(request), "Unknown TeamSizeType")
+                };
+            } else {
+                teamSize = TournamentTeamSize.Create(request.TeamSize.CustomValue!.Value);
+            }
             
             var utcNow = DateTime.UtcNow;
             

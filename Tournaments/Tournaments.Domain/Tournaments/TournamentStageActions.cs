@@ -144,27 +144,25 @@ public partial class Tournament {
             otherStage.QualificationRanges.Any(range => range.NextStageId == stageId));
 
     private void MoveStageAfterInternal(TournamentStageBase stage, int? previousStageOrder) {
-        if (previousStageOrder == null) {
-            foreach (var otherStage in stages.Where(x => x.Order < stage.Order)) {
-                ++otherStage.Order;
-            }
-            
-            stage.Order = 0;
-            return;
-        }
-        
-        if (previousStageOrder > stage.Order) {
-            foreach (var otherStage in stages.Where(x => x.Order > stage.Order && x.Order <= previousStageOrder)) {
-                --otherStage.Order;
-            }
-            
-            stage.Order = previousStageOrder.Value;
-        } else {
-            foreach (var otherStage in stages.Where(x => x.Order > previousStageOrder && x.Order < stage.Order)) {
-                ++otherStage.Order;
-            }
+        var ordered = stages.OrderBy(s => s.Order).ToList();
+        ordered.Remove(stage);
 
-            stage.Order = previousStageOrder.Value + 1;
+        int insertIndex;
+
+        if (previousStageOrder == null) {
+            insertIndex = 0;
+        } else {
+            var previousIndex = ordered.FindIndex(s => s.Order == previousStageOrder.Value);
+
+            insertIndex = previousIndex >= 0
+                ? previousIndex + 1
+                : Math.Clamp(previousStageOrder.Value + 1, 0, ordered.Count);
+        }
+
+        ordered.Insert(insertIndex, stage);
+
+        for (var index = 0; index < ordered.Count; index++) {
+            ordered[index].Order = index;
         }
     }
     #endregion

@@ -13,7 +13,7 @@ public class RefreshTokenCleanupBackgroundService(
     protected override async Task ExecuteAsync(CancellationToken stoppingToken) {
         using var timer = new PeriodicTimer(CleanupInterval);
 
-        while (await timer.WaitForNextTickAsync(stoppingToken)) { 
+        do {
             try {
                 using var scope = scopeFactory.CreateScope();
                 var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -28,10 +28,9 @@ public class RefreshTokenCleanupBackgroundService(
                 if (deleted > 0) {
                     logger.LogInformation("Deleted {Count} stale refresh tokens", deleted);
                 }
-            }
-            catch (Exception exception) when (exception is not OperationCanceledException) {
+            } catch (Exception exception) when (exception is not OperationCanceledException) {
                 logger.LogError(exception, "Failed to clean up refresh tokens");
             }
-        }
+        } while (await timer.WaitForNextTickAsync(stoppingToken));
     }
 }

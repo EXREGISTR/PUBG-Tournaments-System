@@ -17,13 +17,13 @@ internal sealed class TournamentsRepository(AppDbContext dbContext) : ITournamen
     public async Task<Guid?> GetTournamentIdWithParticipatingTeamBetweenDates(
         Guid teamId, DateTime start, DateTime end,
         CancellationToken token = default) {
-        var tournamentId = await dbContext.Tournaments
+        var tournament = await dbContext.Tournaments
             .Where(x =>
                 x.Rules.StartDate <= end && x.Rules.EndDate >= start)
             .Where(x => x.Teams.Any(team => team.Id == teamId))
-            .Select(x => x.Id)
+            .Select(x => new { x.Id })
             .FirstOrDefaultAsync(token);
         
-        return tournamentId;
+        return tournament?.Id;
     }
 }

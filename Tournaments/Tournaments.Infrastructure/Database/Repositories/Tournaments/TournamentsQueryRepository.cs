@@ -37,7 +37,7 @@ internal sealed class TournamentsQueryRepository(AppDbContext dbContext) : ITour
         Expression<Func<TournamentStageBase, TProjection>> selector, 
         CancellationToken token = default) {
         var stages = await dbContext.Set<TournamentStageBase>()
-            .Where(x => x.Id == tournamentId)
+            .Where(x => x.TournamentId == tournamentId)
             .Select(selector)
             .ToListAsync(token);
         

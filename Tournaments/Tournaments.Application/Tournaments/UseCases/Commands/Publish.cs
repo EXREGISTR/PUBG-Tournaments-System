@@ -23,6 +23,7 @@ public static class Publish {
             var tournament = await tournamentsRepository
                 .Query()
                 .IncludeOrganizerPermission(organizerId, OrganizerPermissionType.PublishTournament)
+                .IncludeStages()
                 .GetById(tournamentId, cancellationToken);
             
             var utcNow = DateTime.UtcNow;

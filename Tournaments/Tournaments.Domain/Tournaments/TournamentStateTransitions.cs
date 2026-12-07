@@ -19,6 +19,12 @@ public partial class Tournament {
     public void Publish(Guid organizerId, DateTime utcNow) {
         EnsureHasPermission(organizerId, OrganizerPermissionType.PublishTournament);
         
+        if (stages.Count == 0) {
+            throw ExceptionFactories.Tournament.Conflict(
+                "NoStages",
+                "Tournament should has any stage");
+        }
+        
         if (State == TournamentState.Published) return;
 
         if (State != TournamentState.Draft) {

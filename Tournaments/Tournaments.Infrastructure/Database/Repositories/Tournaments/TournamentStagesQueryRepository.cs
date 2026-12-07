@@ -38,11 +38,12 @@ internal sealed class TournamentStagesQueryRepository(AppDbContext dbContext) : 
             .Where(stage => stage.Id == stageId)
             .FirstOrDefaultAsync(token);
 
-    public async Task<IReadOnlyCollection<QualificationRange>> GetQualificationRanges(
+    public async Task<IReadOnlyCollection<QualificationRange>> GetQualificationRangesIncludeNextStage(
         Guid stageId, CancellationToken token = default) {
         var qualificationRanges = await dbContext.Set<QualificationRange>()
             .AsNoTracking()
             .Where(x => x.StageId == stageId)
+            .Include(x => x.NextStage)
             .ToListAsync(token);
 
         return qualificationRanges;

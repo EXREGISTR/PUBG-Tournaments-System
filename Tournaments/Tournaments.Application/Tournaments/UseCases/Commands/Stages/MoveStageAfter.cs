@@ -17,7 +17,7 @@ public static class MoveStageAfter {
             var organizerId = userContext.GetUserId();
             var tournament = await repository
                 .Query()
-                .IncludeStages(x => x.Id == request.StageId)
+                .IncludeStages()
                 .IncludeOrganizerPermission(organizerId, OrganizerPermissionType.EditTournament)
                 .GetById(request.TournamentId, cancellationToken);
             

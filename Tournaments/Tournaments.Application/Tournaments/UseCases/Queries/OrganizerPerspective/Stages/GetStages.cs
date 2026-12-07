@@ -2,7 +2,6 @@
 using Application.Common.Repositories.Tournaments;
 using Application.Tournaments.Extensions;
 using Application.Tournaments.UseCases.Queries.SharedViews;
-using Domain.Tournaments.Stages.QualificationRanges;
 using MediatR;
 
 namespace Application.Tournaments.UseCases.Queries.OrganizerPerspective.Stages;

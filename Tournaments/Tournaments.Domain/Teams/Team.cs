@@ -54,8 +54,10 @@ public class Team {
         if (invitation == null) {
             throw ExceptionFactories.Team.Conflict("InvitationNotFound", "You are not invited");
         }
-        
-        members.Add(new TeamMember(userId, nickname, avatarUrl, invitation.Role));
+
+        var teamMember = new TeamMember(userId, nickname, avatarUrl, invitation.Role);
+        EnsureNoDuplicateNicknames(nickname, teamMember);
+        members.Add(teamMember);
         invitations.RemoveAll(x => x.ReceiverId == userId);
     }
 
@@ -74,9 +76,7 @@ public class Team {
         if (member == null) throw ExceptionFactories.TeamMember.NotFound();
 
         if (member.Nickname != nickname) {
-            if (members.Any(otherMember => otherMember.Nickname == nickname && otherMember != member)) {
-                throw ExceptionFactories.Team.Conflict("NicknameAlreadyExists", "Member with this nickname already exists");
-            }
+            EnsureNoDuplicateNicknames(nickname, member);
         }
         
         member.Edit(nickname, avatarUrl);
@@ -102,6 +102,12 @@ public class Team {
         Title = title;
         LogotypeUrl = logotypeUrl;
         Region = region;
+    }
+
+    private void EnsureNoDuplicateNicknames(string nickname, TeamMember member) {
+        if (members.Any(otherMember => otherMember.Nickname == nickname && otherMember != member)) {
+            throw ExceptionFactories.Team.Conflict("NicknameAlreadyExists", "Member with this nickname already exists");
+        }
     }
     
     private void EnsureActionPerformingCreator(Guid initiatorId) {

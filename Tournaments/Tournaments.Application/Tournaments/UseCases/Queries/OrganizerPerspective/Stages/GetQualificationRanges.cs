@@ -26,7 +26,7 @@ public static class GetQualificationRanges {
             await tournamentsRepository.EnsureIsOrganizerOfTournament(request.TournamentId, organizerId, cancellationToken);
             
             var qualificationRanges = await stagesRepository
-                .GetQualificationRanges(request.StageId, cancellationToken);
+                .GetQualificationRangesIncludeNextStage(request.StageId, cancellationToken);
             
             return qualificationRanges
                 .Select(x => new QualificationRangeView(

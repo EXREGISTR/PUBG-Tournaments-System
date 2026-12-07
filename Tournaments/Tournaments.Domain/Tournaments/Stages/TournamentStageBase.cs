@@ -34,6 +34,7 @@ public abstract class TournamentStageBase {
         Id = Guid.CreateVersion7();
         Information = information;
         State = TournamentStageState.Default;
+        PointsCalculationRules = PointsCalculationRules.Default;
         Order = -1;
     }
     

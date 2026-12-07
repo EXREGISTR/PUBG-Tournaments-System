@@ -40,6 +40,6 @@ public class TournamentCommonStage : TournamentStageBase {
     private static void EnsureValid(int maxTeamsCount) {
         if (maxTeamsCount >= 2) return;
 
-        throw ExceptionFactories.TournamentStage.Validation(nameof(MaxTeamsCount), "Max teams count = 2");
+        throw ExceptionFactories.TournamentStage.Validation(nameof(MaxTeamsCount), "Max teams count should be >= 2");
     }
 }

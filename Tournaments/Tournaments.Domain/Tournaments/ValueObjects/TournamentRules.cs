@@ -28,6 +28,7 @@ public record TournamentRules {
         
         TeamSize = teamSize;
         Region = region;
+        Tier = tier;
         RegistrationInfo = registrationInformation;
         StartDate = startDate;
         EndDate = startDate.AddDays(daysDuration);
@@ -47,7 +48,7 @@ public record TournamentRules {
             errors.Add((nameof(Tier), ["Tier can't be S when tournament is not global"]));
         }
         
-        if ((startDate - utcNow).Duration().Hours < 8) {
+        if ((startDate - utcNow).Duration().TotalHours < 8) {
             errors.Add((nameof(StartDate), ["Start date should be later 8 hours from now"]));
         }
         
