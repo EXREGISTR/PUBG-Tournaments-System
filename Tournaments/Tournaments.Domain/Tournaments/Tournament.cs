@@ -1,5 +1,4 @@
-﻿using DDD.SDK.Domain;
-using Domain.Common;
+﻿using Domain.Common;
 using Domain.Tournaments.OrganizerPermissions;
 using Domain.Tournaments.Stages;
 using Domain.Tournaments.Teams;
@@ -17,7 +16,7 @@ public enum TournamentState {
     Cancelled = 25
 }
 
-public partial class Tournament : AggregateRoot {
+public partial class Tournament {
     private readonly List<TournamentTeam> teams = [];
     private readonly List<TournamentStageBase> stages = [];
     private readonly List<OrganizerPermission> organizerPermissions = [];
