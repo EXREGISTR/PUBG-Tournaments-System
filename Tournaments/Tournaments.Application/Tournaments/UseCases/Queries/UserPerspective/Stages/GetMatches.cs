@@ -40,7 +40,7 @@ public static class GetMatches {
                     MapTitle = match.Map.Title,
                     WinningTeamId = match.Results.TeamsStats[0].TournamentTeamId
                 },
-                match => request.Groups.Length == 0 || match.Results.ParticipatedGroups == request.Groups.Order().ToArray(),
+                match => request.Groups.Length == 0 || match.Results.ParticipatedGroups == request.Groups.Order().ToList(),
                 cancellationToken);
 
             var winningTeams = await tournamentsRepository.GetTeams(

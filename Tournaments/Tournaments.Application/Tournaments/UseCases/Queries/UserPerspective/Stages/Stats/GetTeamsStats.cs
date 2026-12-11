@@ -76,7 +76,7 @@ public static class GetTeamsStats {
                     match => 
                         (request.Filter.SelectedMatches.Count == 0 || request.Filter.SelectedMatches.Contains(match.Id)) &&
                         (request.Filter.SelectedMaps.Count == 0 || request.Filter.SelectedMaps.Contains(match.MapId)) &&
-                        (request.Groups.Length == 0 || match.Results.ParticipatedGroups == request.Groups.Order().ToArray()),
+                        (request.Groups.Length == 0 || match.Results.ParticipatedGroups == request.Groups.Order().ToList()),
                     cancellationToken);
             
             var teamsStats = matches

@@ -33,7 +33,7 @@ public static class GetStatsFilter {
             }
 
             Expression<Func<Match, bool>> matchFilter = match =>
-                request.Groups.Length == 0 || match.Results.ParticipatedGroups == request.Groups.Order().ToArray();
+                request.Groups.Length == 0 || match.Results.ParticipatedGroups == request.Groups.Order().ToList();
             
             var matches = await stagesRepository.GetMatchesSortedByLoadedDate(
                 request.StageId, 

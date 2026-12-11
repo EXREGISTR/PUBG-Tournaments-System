@@ -60,7 +60,7 @@ public static class GetLeaderboard {
                     request.StageId, 
                     match => 
                         request.Groups.Length == 0 ||
-                        match.Results.ParticipatedGroups == request.Groups.Order().ToArray(),
+                        match.Results.ParticipatedGroups == request.Groups.Order().ToList(),
                     cancellationToken);
 
             var qualificationRanges = await stagesRepository

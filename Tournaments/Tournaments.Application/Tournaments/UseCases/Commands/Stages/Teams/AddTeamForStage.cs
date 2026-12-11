@@ -27,9 +27,7 @@ public static class AddTeamForStage {
                 .Query()
                 .IncludeOrganizerPermission(organizerId, OrganizerPermissionType.TeamsManagement)
                 .IncludeTeams(team => team.Id == tournamentTeamId)
-                .IncludeStages(
-                    stage => stage.Id == stageId, 
-                    stageBuilder => stageBuilder.IncludeTeams())
+                .IncludeStages(configureStages: stageBuilder => stageBuilder.IncludeTeams())
                 .GetById(tournamentId, cancellationToken);
             
             tournament.AddTeamForStage(

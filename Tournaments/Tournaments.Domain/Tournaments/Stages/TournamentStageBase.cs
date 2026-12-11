@@ -179,8 +179,12 @@ public abstract class TournamentStageBase {
     #region Teams Management
     internal void AddTeam(TournamentStageTeam team) {
         EnsureIsNotFinished();
+
+        if (teams.Any(t => t.TournamentTeamId == team.TournamentTeamId)) {
+            throw ExceptionFactories.TournamentStage.Conflict("TeamAlreadyExists", "Team already exists in this stage");
+        }
         
-        if (Teams.Count == GetMaxTeamsCount()) {
+        if (teams.Count == GetMaxTeamsCount()) {
             throw ExceptionFactories.TournamentStage.Conflict("NoMorePlaces", "No more places");
         }
         
@@ -210,7 +214,7 @@ public abstract class TournamentStageBase {
 
         var results = match.Results;
         
-        if (results.TeamsStats.Length > teams.Count) {
+        if (results.TeamsStats.Count > teams.Count) {
             throw ExceptionFactories.Match.Validation(
                 "MatchResults.TeamsStats", 
                 "Teams number in results greater than teams number in stage");
@@ -250,7 +254,7 @@ public abstract class TournamentStageBase {
         if (unknownPlayers.Count > 0) {
             errors.Add((
                 "MatchResults.TeamsStats.PlayersStats", 
-                [$"Unknown players: {string.Join(',', unknownPlayers)}"]));
+                [$"Unknown players: {string.Join(',', unknownPlayers.Distinct())}"]));
         }
         
         if (errors.Count > 0) throw ExceptionFactories.Match.Validation(errors);

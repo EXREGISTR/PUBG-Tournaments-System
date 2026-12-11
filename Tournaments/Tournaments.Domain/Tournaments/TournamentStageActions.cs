@@ -177,6 +177,17 @@ public partial class Tournament {
         if (GetTeam(team.TournamentTeamId).Status == TournamentTeamStatus.Disqualified) {
             throw ExceptionFactories.TournamentTeam.Conflict("TeamIsDisqualified", "You can't add disqualified team for stage");
         }
+
+        var otherStageWithThisTeam = stages
+            .Where(x => x.Id != stageId)
+            .FirstOrDefault(x => 
+                x.Teams.Any(t => t.TournamentTeamId == team.TournamentTeamId));
+        
+        if (otherStageWithThisTeam != null) {
+            throw ExceptionFactories.TournamentStage.Conflict(
+                "TeamAlreadyAddedInOtherStage",
+                "Team already in other stage", new { stageId = otherStageWithThisTeam.Id});
+        }
         
         GetStage(stageId)
             .AddTeam(team);

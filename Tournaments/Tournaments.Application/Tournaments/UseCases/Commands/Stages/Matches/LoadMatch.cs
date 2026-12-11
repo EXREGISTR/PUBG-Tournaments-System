@@ -10,7 +10,7 @@ namespace Application.Tournaments.UseCases.Commands.Stages.Matches;
 public static class LoadMatch {
     public record TeamStatsDto(
         Guid TournamentTeamId, 
-        MatchResults.PlayerStats[] PlayersStats);
+        List<MatchResults.PlayerStats> PlayersStats);
     
     public record MatchDto(
         int MapId,
@@ -52,7 +52,7 @@ public static class LoadMatch {
                 request.Match.TeamsStats
                     .Select((x, index) => 
                         new MatchResults.TeamStats(x.TournamentTeamId, index + 1, x.PlayersStats))
-                    .ToArray());
+                    .ToList());
             
             var match = new Match(request.Match.MapId, matchResults, DateTime.UtcNow);
             

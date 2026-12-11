@@ -13,20 +13,13 @@ public record PointsCalculationRules {
 
     public int CalculatePlacementPoints(int place) => 
         place <= PlacementRulesSortedByPlace.Count
-            ? Calculate(PlacementRulesSortedByPlace[place - 1], place) 
+            ? PlacementRulesSortedByPlace[place - 1].Value 
             : 0;
 
     public int CalculateKillsPoints(int kills) =>
         KillsRule.Value != 0
-            ? Calculate(KillsRule, kills)
+            ? KillsRule.Value * kills
             : 0;
-
-    private static int Calculate(ParameterRule rule, int parameter) =>
-        rule.Action switch {
-            '+' => parameter + rule.Value,
-            '*' => parameter * rule.Value,
-            _   => throw new ArgumentOutOfRangeException(nameof(rule), rule.Action, null)
-        };
 
     public static PointsCalculationRules Create(
         string[] placementRulesSortedByPlace, string? killsRule) =>
@@ -40,16 +33,11 @@ public record PointsCalculationRules {
         
         var errors = new List<string>();
         
-        char ruleAction = rule[0];
-        if (ruleAction != '+' && ruleAction != '*') {
-            errors.Add($"Invalid action in {fieldName}: {ruleAction}. Valid actions: '+'/'*'");
-        }
-        
         string ruleValueString = rule[1..];
         
         if (int.TryParse(ruleValueString, out int ruleValue)) {
             if (errors.Count == 0) {
-                return new ParameterRule(ruleAction, ruleValue);
+                return new ParameterRule('+', ruleValue);
             }
         } else {
             errors.Add($"Invalid value {ruleValueString}");
@@ -70,17 +58,12 @@ public record PointsCalculationRules {
         for (int index = 0; index < rules.Length; index++) {
             var rule = rules[index];
 
-            char ruleAction = rule[0];
-            if (ruleAction != '+' && ruleAction != '*') {
-                errors.Add($"Invalid action: {ruleAction} at place {index + 1}. Valid actions: '+'/'*'");
-            } else {
-                string ruleValueString = rule[1..];
+            string ruleValueString = rule[1..];
                 
-                if (int.TryParse(ruleValueString, out var ruleValue)) {
-                    mappedRules.Add(new ParameterRule(ruleAction, ruleValue));
-                } else {
-                    errors.Add($"Invalid value {ruleValueString} at place {index + 1}");
-                }
+            if (int.TryParse(ruleValueString, out var ruleValue)) {
+                mappedRules.Add(new ParameterRule('+', ruleValue));
+            } else {
+                errors.Add($"Invalid value {ruleValueString} at place {index + 1}");
             }
         }
 

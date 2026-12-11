@@ -4,33 +4,33 @@ namespace Domain.Tournaments.Stages.Matches;
 
 public record MatchResults {
     public TimeSpan Duration { get; private init; }
-    public int[]? ParticipatedGroups { get; private set; }
-    public TeamStats[] TeamsStats { get; private init; } = [];
+    public List<int> ParticipatedGroups { get; private set; } = [];
+    public List<TeamStats> TeamsStats { get; private init; } = [];
     
     private MatchResults() { }
     
     public MatchResults(
         TimeSpan duration,
         IEnumerable<int>? participatedGroups,
-        TeamStats[] teamsStats) {
+        List<TeamStats> teamsStats) {
         MatchResultsValidator.EnsureValid(duration, teamsStats);
         
         Duration = duration;
-        ParticipatedGroups = participatedGroups?.Order().ToArray();
+        ParticipatedGroups = participatedGroups != null ? participatedGroups.Order().ToList() : [];
         TeamsStats = teamsStats;
     }
     
     public record TeamStats {
         public Guid TournamentTeamId { get; init; }
         public int Place { get; init; }
-        public PlayerStats[] PlayersStats { get; init; } = [];
+        public List<PlayerStats> PlayersStats { get; init; } = [];
         
         private TeamStats() { }
         
         public TeamStats(
             Guid tournamentTeamId,
             int place,
-            PlayerStats[] playersStats) {
+            List<PlayerStats> playersStats) {
             TournamentTeamId = tournamentTeamId;
             Place = place;
             PlayersStats = playersStats;
@@ -70,7 +70,7 @@ internal static class MatchResultsValidator {
     
     public record struct Parameters(
         TimeSpan Duration, 
-        MatchResults.TeamStats[] TeamsStats); 
+        List<MatchResults.TeamStats> TeamsStats); 
     
     private class Validator : AbstractValidator<Parameters> {
         public Validator() {
@@ -81,12 +81,12 @@ internal static class MatchResultsValidator {
 
             RuleFor(x => x.TeamsStats)
                 .Must(teamsStats => 
-                    teamsStats.Length == teamsStats.DistinctBy(y => y.TournamentTeamId).Count());
+                    teamsStats.Count == teamsStats.DistinctBy(y => y.TournamentTeamId).Count());
         }
     }
     
     public static void EnsureValid(
         TimeSpan duration,
-        MatchResults.TeamStats[] teamsStats) =>
+        List<MatchResults.TeamStats> teamsStats) =>
         validator.Validate(new Parameters(duration, teamsStats));
 }

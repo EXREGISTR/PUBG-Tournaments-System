@@ -108,7 +108,7 @@ public class PublishedTournamentsController(ISender sender) : ControllerBase {
         return Ok(leaderboard);
     }
     
-    [HttpGet("{tournamentId:guid}/stages/{stageId:guid}/leaderboard")]
+    [HttpGet("{tournamentId:guid}/stages/{stageId:guid}/stats-filter")]
     [ProducesResponseType<GetStatsFilter.Filter>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
