@@ -21,14 +21,21 @@ public static class GetDeletedTournaments {
         public async Task<PagedList<TournamentCardView>> Handle(Request request, CancellationToken cancellationToken) {
             var organizerId = userContext.GetUserId();
 
-            var response = await repository.GetDeletedTournamentsForOrganizer(
-                organizerId, 
-                x => new TournamentCardView(
-                    x.Id,
-                    x.Information.Title,
-                    x.Information.ImageUrl,
-                    x.CreatedAt,
-                    x.DeletedAt!.Value),
+            var response = await repository.GetPagedTournaments(
+                query => {
+                    query = query
+                        .Where(x => x.OrganizerPermissions.Any(y => y.UserId == organizerId))
+                        .Where(x => x.DeletedAt != null);
+
+                    return query
+                        .Select(x => new TournamentCardView(
+                            x.Id,
+                            x.Information.Title,
+                            x.Information.ImageUrl,
+                            x.CreatedAt,
+                            x.DeletedAt!.Value));
+                },
+                ignoreQueryFilters: true,
                 request.Page, request.PageSize,
                 cancellationToken);
             

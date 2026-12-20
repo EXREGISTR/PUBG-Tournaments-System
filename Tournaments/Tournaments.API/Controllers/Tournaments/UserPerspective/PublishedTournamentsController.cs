@@ -5,7 +5,6 @@ using Application.Tournaments.UseCases.Queries.UserPerspective.Stages;
 using Application.Tournaments.UseCases.Queries.UserPerspective.Stages.Stats;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using GetTeams = Application.Tournaments.UseCases.Queries.UserPerspective.GetTeams;
 
 namespace API.Controllers.Tournaments.UserPerspective;
 
@@ -25,7 +24,7 @@ public class PublishedTournamentsController(ISender sender) : ControllerBase {
     [ProducesResponseType<PagedList<GetPublishedTournaments.TournamentCardView>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetTournaments(
         [FromQuery] int page, [FromQuery] int pageSize,
-        [FromBody] PublishedTournamentsFilter filter, 
+        [FromBody] GetPublishedTournaments.PublishedTournamentsFilter filter, 
         CancellationToken token) {
         var request = new GetPublishedTournaments.Request(page, pageSize, filter);
         var tournament = await sender.Send(request, token);

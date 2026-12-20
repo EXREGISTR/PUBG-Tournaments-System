@@ -1,5 +1,6 @@
 ﻿using Application.Common;
 using Application.Common.Repositories.Tournaments;
+using Domain.Common;
 using Domain.Tournaments;
 using Domain.Tournaments.ValueObjects;
 using MediatR;
@@ -12,6 +13,8 @@ public static class GetTournamentsForOrganizer {
         int PageSize, 
         TournamentsForOrganizerFilter Filter) 
         : IRequest<PagedList<TournamentCardView>>;
+    
+    public record TournamentsForOrganizerFilter(TournamentState? State, Region? Region, TournamentTier? Tier);
     
     public record TournamentCardView(
         Guid Id, 
@@ -28,20 +31,38 @@ public static class GetTournamentsForOrganizer {
         : IRequestHandler<Request, PagedList<TournamentCardView>> {
         public async Task<PagedList<TournamentCardView>> Handle(
             Request request, CancellationToken cancellationToken) {
+            var (page, pageSize, filter) = request;
             var organizerId = userContext.GetUserId();
             
-            var response = await repository.GetTournamentsForOrganizer(
-                organizerId, 
-                request.Filter,
-                tournament => new TournamentCardView(
-                    tournament.Id,
-                    tournament.Information,
-                    tournament.Rules,
-                    tournament.State,
-                    tournament.CreatedAt,
-                    tournament.LastEditedAt,
-                    tournament.DeletedAt),
-                request.Page, request.PageSize, 
+            var response = await repository.GetPagedTournaments(
+                query => {
+                    query = query
+                        .Where(x => x.OrganizerPermissions.Any(y => y.UserId == organizerId));
+                    
+                    if (filter.State != null) {
+                        query = query.Where(x => x.State == filter.State);
+                    }
+
+                    if (filter.Region != null) {
+                        query = query.Where(x => x.Rules.Region == filter.Region);
+                    }
+
+                    if (filter.Tier != null) {
+                        query = query.Where(x => x.Rules.Tier == filter.Tier);
+                    }
+
+                    return query
+                        .Select(tournament => new TournamentCardView(
+                            tournament.Id,
+                            tournament.Information,
+                            tournament.Rules,
+                            tournament.State,
+                            tournament.CreatedAt,
+                            tournament.LastEditedAt,
+                            tournament.DeletedAt));
+                },
+                ignoreQueryFilters: false,
+                page, pageSize,
                 cancellationToken);
             
             return response;

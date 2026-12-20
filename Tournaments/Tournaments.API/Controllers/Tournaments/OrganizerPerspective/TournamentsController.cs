@@ -61,7 +61,7 @@ public class TournamentsController(ISender sender) : ControllerBase {
     [ProducesResponseType<PagedList<GetTournamentsForOrganizer.TournamentCardView>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetTournaments(
         [FromQuery] int page, [FromQuery] int pageSize, 
-        [FromBody] TournamentsForOrganizerFilter filter,
+        [FromBody] GetTournamentsForOrganizer.TournamentsForOrganizerFilter filter,
         CancellationToken token) {
         var request = new GetTournamentsForOrganizer.Request(page, pageSize, filter);
         var tournaments = await sender.Send(request, token);

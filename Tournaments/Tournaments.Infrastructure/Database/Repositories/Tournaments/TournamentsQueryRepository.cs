@@ -82,93 +82,27 @@ internal sealed class TournamentsQueryRepository(AppDbContext dbContext) : ITour
             .Select(selector)
             .FirstOrDefaultAsync(token);
 
-    public async Task<PagedList<TProjection>> GetPublishedTournaments<TProjection>(
-        PublishedTournamentsFilter filter, 
-        Expression<Func<Tournament, TProjection>> selector, 
+    public async Task<PagedList<TProjection>> GetPagedTournaments<TProjection>(
+        Func<IQueryable<Tournament>, IQueryable<TProjection>> querySelector,
+        bool ignoreQueryFilters = false,
         int page = 1, int pageSize = 10,
         CancellationToken token = default) {
-        var targetState = filter.Time switch {
-            TournamentTime.Ongoing => TournamentState.InProcess,
-            TournamentTime.Past    => TournamentState.Completed,
-            TournamentTime.Future  => TournamentState.Published,
-            _                                    => throw new ArgumentOutOfRangeException(nameof(filter), "Invalid Time in filter options")
-        };
+        var query = dbContext.Tournaments.AsNoTracking();
         
-        var query = dbContext.Tournaments.Where(x => x.State == targetState);
-
-        if (filter.QueryString != null) {
-            query = query.Where(x => x.Information.Title.Contains(filter.QueryString));
+        if (ignoreQueryFilters) {
+            query = query.IgnoreQueryFilters();
         }
         
-        if (filter.Region != null) {
-            query = query.Where(x => x.Rules.Region == filter.Region);
-        }
-
-        if (filter.Tier != null) {
-            query = query.Where(x => x.Rules.Tier == filter.Tier);
-        }
+        var projectedQuery = querySelector(query);
         
-        var totalCount = await query.CountAsync(token);
+        var totalCount = await projectedQuery.CountAsync(token);
 
         if (totalCount == 0) return new PagedList<TProjection>([], 0);
         
-        var tournaments = await query
+        var tournaments = await projectedQuery
             .ApplyPagedPagination(page, pageSize)
-            .Select(selector)
             .ToListAsync(token);
         
-        return new PagedList<TProjection>(tournaments, totalCount);
-    }
-
-    public async Task<PagedList<TProjection>> GetTournamentsForOrganizer<TProjection>(
-        Guid organizerId, 
-        TournamentsForOrganizerFilter filter,
-        Expression<Func<Tournament, TProjection>> selector,
-        int page = 1, int pageSize = 10, 
-        CancellationToken token = default) {
-        var query = dbContext.Tournaments
-            .Where(x => x.OrganizerPermissions.Any(y => y.UserId == organizerId));
-
-        if (filter.State != null) {
-            query = query.Where(x => x.State == filter.State);
-        }
-
-        if (filter.Region != null) {
-            query = query.Where(x => x.Rules.Region == filter.Region);
-        }
-
-        if (filter.Tier != null) {
-            query = query.Where(x => x.Rules.Tier == filter.Tier);
-        }
-        
-        var totalCount = await query.CountAsync(token);
-
-        if (totalCount == 0) return new PagedList<TProjection>([], 0);
-
-        var tournaments = await query
-            .ApplyPagedPagination(page, pageSize)
-            .Select(selector)
-            .ToListAsync(token);
-        
-        return new PagedList<TProjection>(tournaments, totalCount);
-    }
-
-    public async Task<PagedList<TProjection>> GetDeletedTournamentsForOrganizer<TProjection>(Guid organizerId, Expression<Func<Tournament, TProjection>> selector, int page = 1,
-        int pageSize = 10, CancellationToken token = default) {
-        var query = dbContext.Tournaments
-            .IgnoreQueryFilters()
-            .Where(x => x.OrganizerPermissions.Any(y => y.UserId == organizerId))
-            .Where(x => x.DeletedAt != null);
-        
-        var totalCount = await query.CountAsync(token);
-
-        if (totalCount == 0) return new PagedList<TProjection>([], 0);
-            
-        var tournaments = await query
-            .ApplyPagedPagination(page, pageSize)
-            .Select(selector)
-            .ToListAsync(token);
-
         return new PagedList<TProjection>(tournaments, totalCount);
     }
 }
