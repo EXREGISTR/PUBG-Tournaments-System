@@ -1,4 +1,6 @@
+using System.Text.Json.Serialization;
 using API;
+using API.OpenApiTransformers;
 using Application;
 using Application.Common;
 using GlobalExceptionHandler;
@@ -15,7 +17,8 @@ builder.Services.AddOpenApi(options => {
         typeInfo.Type.IsNested && typeInfo.Type.FullName is { } fullName
             ? fullName.Replace('+', '.')
             : OpenApiOptions.CreateDefaultSchemaReferenceId(typeInfo);
-    
+
+    options.AddSchemaTransformer<StringEnumSchemaTransformer>();
     options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
     options.AddOperationTransformer<BearerSecurityRequirementOperationTransformer>();
 });
@@ -26,7 +29,11 @@ builder.Services.AddAuthorization();
 builder.Services
     .AddApplication()
     .AddInfrastructure(builder.Configuration)
-    .AddControllers();
+    .AddControllers()
+    .AddJsonOptions(options => {
+        options.JsonSerializerOptions.Converters.Add(
+            new JsonStringEnumConverter(allowIntegerValues: false));
+    });
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IUserContext, UserContext>();

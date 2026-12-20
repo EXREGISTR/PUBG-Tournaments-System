@@ -2,7 +2,6 @@
 using Application.Common.Clients;
 using Application.Common.Repositories;
 using Application.Common.Repositories.Tournaments;
-using Application.Teams;
 using Application.Tournaments;
 using Infrastructure.BackgroundJobs.Tournaments;
 using Infrastructure.Clients;
@@ -58,7 +57,6 @@ public static class DependencyInjection {
         private IServiceCollection AddBackgroundJobs(string connectionString) {
             services.AddQuartz(quartz => {
                 quartz.UsePersistentStore(store => {
-                    store.UsePostgres(connectionString);
                     store.UsePostgres(builder => {
                         builder.ConnectionString = connectionString;
                         builder.TablePrefix = "quartz.qrtz_";

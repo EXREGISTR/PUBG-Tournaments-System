@@ -14,7 +14,10 @@ public static class GetPublishedTournaments {
         : IRequest<PagedList<TournamentCardView>>;
     
     public record PublishedTournamentsFilter(
-        TournamentTime Time, string? QueryString, Region? Region, TournamentTier? Tier);
+        TournamentTime Time, 
+        string? QueryString,
+        Region? Region, 
+        TournamentTier? Tier);
     
     public enum TournamentTime {
         Ongoing, Past, Future
