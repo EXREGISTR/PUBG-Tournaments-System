@@ -15,13 +15,32 @@ internal class TournamentsScheduler(ISchedulerFactory schedulerFactory) : ITourn
     
     private static JobKey CreateCompleteTournamentJobKey(Guid tournamentId) =>
         JobKey.Create($"complete-tournament-job-{tournamentId}");
-    
+
+    public async Task ScheduleClearCacheForStage(Guid stageId, int[] groups, CancellationToken cancellationToken = default) {
+        var job = JobBuilder
+            .Create<ClearCacheForStageJob>()
+            .UsingJobData(JobConstants.StageId, stageId)
+            .UsingJobData(JobConstants.Groups, string.Join(",", groups))
+            .RequestRecovery()
+            .Build();
+        
+        var trigger = TriggerBuilder
+            .Create()
+            .ForJob(job.Key)
+            .StartNow()
+            .Build();
+        
+        var scheduler = await schedulerFactory.GetScheduler(cancellationToken);
+        await scheduler.ScheduleJob(job, trigger, cancellationToken);
+    }
+
     public async Task ScheduleQualifyingTeamsToNextStages(Guid tournamentId, Guid stageId,
         CancellationToken cancellationToken = default) {
         var job = JobBuilder
             .Create<QualifyTeamsToNextStagesJob>()
             .UsingJobData(JobConstants.TournamentId, tournamentId)
             .UsingJobData(JobConstants.StageId, stageId)
+            .RequestRecovery()
             .Build();
 
         var trigger = TriggerBuilder
@@ -31,7 +50,6 @@ internal class TournamentsScheduler(ISchedulerFactory schedulerFactory) : ITourn
             .Build();
 
         var scheduler = await schedulerFactory.GetScheduler(cancellationToken);
-        
         await scheduler.ScheduleJob(job, trigger, cancellationToken);
     }
 
@@ -81,14 +99,15 @@ internal class TournamentsScheduler(ISchedulerFactory schedulerFactory) : ITourn
         Func<Guid, JobKey> jobKeyProvider, 
         Guid tournamentId, 
         DateTimeOffset startAt, 
-        CancellationToken cancellationToken = default)
-        where T : ITournamentJob {
+        CancellationToken cancellationToken = default) 
+        where T: class, IJob {
         var jobKey = jobKeyProvider(tournamentId);
         
         var job = JobBuilder
             .Create<T>()
             .WithIdentity(jobKey)
             .UsingJobData(JobConstants.TournamentId, tournamentId)
+            .RequestRecovery()
             .Build();
         
         var trigger = TriggerBuilder

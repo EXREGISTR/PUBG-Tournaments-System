@@ -8,9 +8,12 @@ using MediatR;
 namespace Application.Tournaments.UseCases.Commands.Stages.Matches;
 
 public static class LoadMatch {
-    public record TeamStatsDto(
-        Guid TournamentTeamId, 
-        List<MatchResults.PlayerStats> PlayersStats);
+    public record Request(
+        Guid TournamentId,
+        Guid StageId,
+        MatchDto Match,
+        bool IsLastMatch) 
+        : IRequest;
     
     public record MatchDto(
         int MapId,
@@ -18,12 +21,9 @@ public static class LoadMatch {
         int[]? ParticipatedGroups,
         TeamStatsDto[] TeamsStats);
     
-    public record Request(
-        Guid TournamentId,
-        Guid StageId,
-        MatchDto Match,
-        bool IsLastMatch) 
-        : IRequest;
+    public record TeamStatsDto(
+        Guid TournamentTeamId, 
+        List<MatchResults.PlayerStats> PlayersStats);
     
     internal sealed class Handler(
         IUserContext userContext,
@@ -63,6 +63,8 @@ public static class LoadMatch {
             if (request.IsLastMatch) {
                 await scheduler.ScheduleQualifyingTeamsToNextStages(request.TournamentId, request.StageId, cancellationToken);
             }
+
+            await scheduler.ScheduleClearCacheForStage(request.StageId, request.Match.ParticipatedGroups ?? [], cancellationToken);
         }
     }
 }

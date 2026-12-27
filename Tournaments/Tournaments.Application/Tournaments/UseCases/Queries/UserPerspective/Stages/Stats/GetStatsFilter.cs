@@ -1,6 +1,8 @@
 ﻿using System.Linq.Expressions;
 using Application.Common.Repositories.Tournaments;
 using Application.Tournaments.Extensions;
+using Domain.Common;
+using Domain.Common.Extensions;
 using Domain.Tournaments;
 using Domain.Tournaments.Stages.Matches;
 using MediatR;
@@ -19,10 +21,12 @@ public static class GetStatsFilter {
         ITournamentStagesQueryRepository stagesRepository) 
         : IRequestHandler<Request, Filter> {
         public async Task<Filter> Handle(Request request, CancellationToken cancellationToken) {
-            var state = await tournamentsRepository.GetTournament(
-                request.TournamentId, x => x.State, cancellationToken);
+            var tournament = await tournamentsRepository.GetTournament(
+                request.TournamentId, x => new { x.State }, cancellationToken);
 
-            if (state is < TournamentState.InProcess or TournamentState.Cancelled) {
+            if (tournament == null) throw ExceptionFactories.Tournament.NotFound();
+
+            if (tournament.State is < TournamentState.InProcess or TournamentState.Cancelled) {
                 return new Filter([], []);
             }
             

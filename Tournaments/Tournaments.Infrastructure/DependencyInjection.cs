@@ -3,7 +3,9 @@ using Application.Common.Clients;
 using Application.Common.Repositories;
 using Application.Common.Repositories.Tournaments;
 using Application.Tournaments;
+using Application.Tournaments.UseCases.Queries.UserPerspective.Stages;
 using Infrastructure.BackgroundJobs.Tournaments;
+using Infrastructure.Cache;
 using Infrastructure.Clients;
 using Infrastructure.Database;
 using Infrastructure.Database.Repositories;
@@ -12,22 +14,33 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Quartz;
+using StackExchange.Redis;
 
 namespace Infrastructure;
 
 public static class DependencyInjection {
     extension(IServiceCollection services) {
         public IServiceCollection AddInfrastructure(IConfiguration configuration) {
-            var connectionString = configuration.GetConnectionString("Database");
-            
-            if (connectionString == null) {
-                throw new NullReferenceException("Database connection string is null");
-            }
+            var databaseConnectionString = 
+                configuration.GetConnectionString("Database")
+                ?? throw new NullReferenceException("Database connection string is null");
 
+            var redisConnectionString = 
+                configuration.GetConnectionString("Redis") 
+                ?? throw new NullReferenceException("Redis connection string is null");
+            
             services
-                .AddBackgroundJobs(connectionString)
-                .AddDatabase(connectionString)
+                .AddBackgroundJobs(databaseConnectionString)
+                .AddDatabase(databaseConnectionString)
+                .AddRedis(redisConnectionString)
                 .AddUsersClient(configuration);
+            
+            return services;
+        }
+
+        private IServiceCollection AddRedis(string connectionString) {
+            services.AddSingleton<IConnectionMultiplexer>(ConnectionMultiplexer.Connect(connectionString));
+            services.AddSingleton<ITournamentStagesCache, TournamentStagesCache>();
             
             return services;
         }

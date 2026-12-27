@@ -5,7 +5,7 @@ using Quartz;
 
 namespace Infrastructure.BackgroundJobs.Tournaments;
 
-internal class CloseRegistrationJob(IServiceScopeFactory scopeFactory) : ITournamentJob {
+internal class CloseRegistrationJob(IServiceScopeFactory scopeFactory) : IJob {
     public async Task Execute(IJobExecutionContext context) {
         var tournamentId = context.JobDetail.JobDataMap.GetGuidValue(JobConstants.TournamentId);
         

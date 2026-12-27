@@ -30,43 +30,61 @@ public static class GetLeaderboard {
     public record QualificationInfoView(Guid NextStageId, string NextStageTitle, QualificationRangeColor Color);
     
     internal sealed class Handler(
+        ITournamentStagesCache cache,
         ITournamentsQueryRepository tournamentsRepository,
         ITournamentStagesQueryRepository stagesRepository) 
         : IRequestHandler<Request, LeaderboardView> {
         public async Task<LeaderboardView> Handle(Request request, CancellationToken cancellationToken) {
+            var (tournamentId, stageId, groups) = request;
+            
             await tournamentsRepository.EnsureBetweenStates(
-                request.TournamentId, 
+                tournamentId, 
                 TournamentState.Published, TournamentState.Completed,
                 cancellationToken);
+
+            await stagesRepository.EnsureExists(request.StageId, cancellationToken);
             
-            var pointsCalculationRules = await stagesRepository.GetPointsCalculationRules(request.StageId, cancellationToken);
+            var sortedGroups = groups.Distinct().Order().ToArray();
+
+            var leaderboard = await cache.LoadOrSave(
+                stageId, sortedGroups,
+                () => CreateLeaderboard(stageId, sortedGroups, cancellationToken));
+            
+            return leaderboard;
+        }
+
+        private async Task<LeaderboardView> CreateLeaderboard(
+            Guid stageId,
+            int[] sortedGroups,
+            CancellationToken cancellationToken) {
+            var pointsCalculationRules = await stagesRepository.GetPointsCalculationRules(stageId, cancellationToken);
             
             if (pointsCalculationRules == null) throw ExceptionFactories.TournamentStage.NotFound();
             
-            if (request.Groups.Length > 0) {
-                await stagesRepository.EnsureIsGroupStage(request.StageId, cancellationToken);
+            if (sortedGroups.Length > 0) {
+                await stagesRepository.EnsureIsGroupStage(stageId, cancellationToken);
             }
             
             var teams = await stagesRepository
                 .GetTeamsIncludeTournamentTeam(
-                    request.StageId, 
+                    stageId, 
                     team => 
-                        request.Groups.Length == 0 || 
-                        (team.GroupNumber != null && request.Groups.AsEnumerable().Contains(team.GroupNumber.Value)),
+                        sortedGroups.Length == 0 || 
+                        (team.GroupNumber != null && sortedGroups.AsEnumerable().Contains(team.GroupNumber.Value)),
                     cancellationToken);
             
             var matches = await stagesRepository
                 .GetMatchesResults(
-                    request.StageId, 
+                    stageId, 
                     match => 
-                        request.Groups.Length == 0 ||
-                        match.Results.ParticipatedGroups == request.Groups.Order().ToList(),
+                        sortedGroups.Length == 0 ||
+                        match.Results.ParticipatedGroups == sortedGroups.ToList(),
                     cancellationToken);
 
             var qualificationRanges = await stagesRepository
-                .GetQualificationRangesIncludeNextStage(request.StageId, cancellationToken);
+                .GetQualificationRangesIncludeNextStage(stageId, cancellationToken);
 
-            var includeAdditivePoints = request.Groups.Length == 0;
+            var includeAdditivePoints = sortedGroups.Length == 0;
             
             if (qualificationRanges.Count == 0) {
                 return CreateLeaderboard(

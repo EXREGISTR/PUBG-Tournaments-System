@@ -1,6 +1,7 @@
 ﻿namespace Application.Tournaments;
 
 public interface ITournamentsScheduler {
+    public Task ScheduleClearCacheForStage(Guid stageId, int[] groups, CancellationToken cancellationToken = default);
     public Task ScheduleQualifyingTeamsToNextStages(Guid tournamentId, Guid stageId, CancellationToken cancellationToken = default);
     
     public Task ScheduleOpeningRegistrationJob(Guid tournamentId, DateTimeOffset startAt, CancellationToken cancellationToken = default);
