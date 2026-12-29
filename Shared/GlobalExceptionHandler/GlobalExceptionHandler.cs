@@ -15,11 +15,10 @@ internal sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> log
         ProblemDetails problemDetails;
         if (exception is BaseApplicationException baseApplicationException) {
             logger.LogError(baseApplicationException, "Application exception. Type: {type} Code: {code} Message: {message}",
-                baseApplicationException.Type, baseApplicationException.Code, baseApplicationException.Message);
+                baseApplicationException.GetType().Name, baseApplicationException.Code, baseApplicationException.Message);
             
             problemDetails = Problem(baseApplicationException);
-            if (baseApplicationException.Type == ErrorType.Validation) {
-                ValidationException validationException = (ValidationException)exception;
+            if (baseApplicationException is ValidationException validationException) {
                 problemDetails.Extensions["errors"] = validationException.Errors;
             } else {
                 problemDetails.Extensions["details"] = baseApplicationException.Details;
@@ -39,26 +38,26 @@ internal sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> log
     }
 
     private static ProblemDetails Problem(BaseApplicationException exception) =>
-        exception.Type switch {
-            ErrorType.Conflict => new ProblemDetails {
+        exception switch {
+            ConflictException => new ProblemDetails {
                 Title = exception.Code,
                 Detail = exception.Message,
                 Status = 409,
                 Type = "https://datatracker.ietf.org/doc/html/rfc9110#section-15.5.10"
             },
-            ErrorType.NotFound => new ProblemDetails {
+            NotFoundException => new ProblemDetails {
                 Title = exception.Code,
                 Detail = exception.Message,
                 Status = 404,
                 Type = "https://datatracker.ietf.org/doc/html/rfc9110#section-15.5.5"
             },
-            ErrorType.Unauthorized => new ProblemDetails {
+            UnauthorizedException => new ProblemDetails {
                 Title = exception.Code,
                 Detail = exception.Message,
                 Status = 401,
                 Type = "https://datatracker.ietf.org/doc/html/rfc9110#section-15.5.2"
             },
-            ErrorType.Validation => new ProblemDetails {
+            ValidationException => new ProblemDetails {
                 Title = "One or more validation errors",
                 Detail = null,
                 Status = 400,

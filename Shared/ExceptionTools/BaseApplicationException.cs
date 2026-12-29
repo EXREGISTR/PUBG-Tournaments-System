@@ -3,8 +3,6 @@
 public abstract class BaseApplicationException : Exception {
     public string Code { get; }
 
-    public abstract ErrorType Type { get; }
-
     public Dictionary<string, object?>? Details { get; }
 
     protected BaseApplicationException(
