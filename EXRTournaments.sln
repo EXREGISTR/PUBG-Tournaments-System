@@ -34,6 +34,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tournaments.Domain.Tests", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tournaments.Application.Tests", "Tournaments\Tests\Tournaments.Application.Tests\Tournaments.Application.Tests.csproj", "{D730D297-BA15-47BC-9192-3C690295411C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Logging", "Shared\Logging\Logging.csproj", "{3291DFB9-6FAF-4726-866A-BA4140C41579}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -88,6 +90,10 @@ Global
 		{D730D297-BA15-47BC-9192-3C690295411C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D730D297-BA15-47BC-9192-3C690295411C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D730D297-BA15-47BC-9192-3C690295411C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3291DFB9-6FAF-4726-866A-BA4140C41579}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3291DFB9-6FAF-4726-866A-BA4140C41579}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3291DFB9-6FAF-4726-866A-BA4140C41579}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3291DFB9-6FAF-4726-866A-BA4140C41579}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{0B9C4B02-820D-4D1C-A937-54CBA55786FF} = {C2AB4097-F50D-470F-B5CF-14C754E302EA}
@@ -103,5 +109,6 @@ Global
 		{234D31FB-E1CA-4E61-82EF-D908F4BCA2AB} = {C2AB4097-F50D-470F-B5CF-14C754E302EA}
 		{9FED1B9F-D4A3-4622-BEC1-64BDA63E9966} = {234D31FB-E1CA-4E61-82EF-D908F4BCA2AB}
 		{D730D297-BA15-47BC-9192-3C690295411C} = {234D31FB-E1CA-4E61-82EF-D908F4BCA2AB}
+		{3291DFB9-6FAF-4726-866A-BA4140C41579} = {2B76AA9A-36A2-4C33-8892-AE251C7073EF}
 	EndGlobalSection
 EndGlobal

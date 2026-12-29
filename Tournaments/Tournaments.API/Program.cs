@@ -1,42 +1,14 @@
-using System.Text.Json.Serialization;
 using API;
-using API.OpenApiTransformers;
 using Application;
-using Application.Common;
-using GlobalExceptionHandler;
 using Infrastructure;
 using Infrastructure.Database;
-using JwtAuth;
-using Microsoft.AspNetCore.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddGlobalExceptionHandler();
-builder.Services.AddOpenApi(options => {
-    options.CreateSchemaReferenceId = (typeInfo) => 
-        typeInfo.Type.IsNested && typeInfo.Type.FullName is { } fullName
-            ? fullName.Replace('+', '.')
-            : OpenApiOptions.CreateDefaultSchemaReferenceId(typeInfo);
-
-    options.AddSchemaTransformer<StringEnumSchemaTransformer>();
-    options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
-    options.AddOperationTransformer<BearerSecurityRequirementOperationTransformer>();
-});
-
-builder.Services.AddJwtAuthentication(builder.Configuration);
-builder.Services.AddAuthorization();
 
 builder.Services
     .AddApplication()
     .AddInfrastructure(builder.Configuration)
-    .AddControllers()
-    .AddJsonOptions(options => {
-        options.JsonSerializerOptions.Converters.Add(
-            new JsonStringEnumConverter(allowIntegerValues: false));
-    });
-
-builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<IUserContext, UserContext>();
+    .AddAPI(builder.Configuration);
 
 var app = builder.Build();
 

@@ -1,5 +1,6 @@
 using Files.API.Minio;
 using JwtAuth;
+using Logging;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,8 @@ builder.Services.AddOpenApi(options => {
     options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
     options.AddOperationTransformer<BearerSecurityRequirementOperationTransformer>();
 });
+
+builder.Services.AddAppLogging();
 
 var app = builder.Build();
 

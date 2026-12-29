@@ -25,6 +25,7 @@
     <ItemGroup>
       <ProjectReference Include="..\..\Shared\JwtAuth\JwtAuth.csproj" />
       <ProjectReference Include="..\..\Shared\GlobalExceptionHandler\GlobalExceptionHandler.csproj" />
+      <ProjectReference Include="..\..\Shared\Logging\Logging.csproj" />
       <ProjectReference Include="..\Tournaments.Application\Tournaments.Application.csproj" />
       <ProjectReference Include="..\Tournaments.Infrastructure\Tournaments.Infrastructure.csproj" />
     </ItemGroup>

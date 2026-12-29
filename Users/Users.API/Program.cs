@@ -1,9 +1,11 @@
 using JwtAuth;
+using Logging;
 using Users.API;
 using Users.API.Infrastructure.Database;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddAppLogging();
 builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddAuthorization();
 

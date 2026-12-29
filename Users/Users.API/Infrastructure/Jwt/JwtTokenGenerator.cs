@@ -1,5 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.IdentityModel.Tokens.Jwt;
+﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -7,24 +6,6 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Users.API.Infrastructure.Jwt;
-
-public class JwtConfig {
-    [Required(ErrorMessage = "JWT Issuer is required.")]
-    public string Issuer { get; init; } = string.Empty;
-
-    [Required(ErrorMessage = "JWT Audience is required.")]
-    public string Audience { get; init; } = string.Empty;
-
-    [Required(ErrorMessage = "JWT SecretKey is required.")]
-    [MinLength(32, ErrorMessage = "JWT SecretKey must be at least 32 characters.")]
-    public string SecretKey { get; init; } = string.Empty;
-
-    [Range(1, 1440, ErrorMessage = "TokenValidityInMinutes must be between 1 and 1440.")]
-    public int TokenValidityInMinutes { get; init; } = 15;
-
-    [Range(1, 365, ErrorMessage = "RefreshTokenValidityInDays must be between 1 and 365.")]
-    public int RefreshTokenValidityInDays { get; init; } = 7;
-}
 
 public class JwtTokenGenerator {
     private readonly JwtConfig jwtConfig;

@@ -1,5 +1,6 @@
 ﻿using Application.Tournaments.UseCases.Queries.UserPerspective.Stages;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using StackExchange.Redis;
 
@@ -9,19 +10,23 @@ internal sealed class TournamentStagesCache : ITournamentStagesCache {
     private readonly ILogger<TournamentStagesCache> logger;
     private readonly IDatabase redis;
     private readonly IServer server;
+    private readonly RedisCacheConfig config;
     
     public TournamentStagesCache(
         IConnectionMultiplexer connectionMultiplexer,
-        ILogger<TournamentStagesCache> logger) {
+        ILogger<TournamentStagesCache> logger,
+        IOptions<RedisCacheConfig> config) {
         redis = connectionMultiplexer.GetDatabase();
         server = connectionMultiplexer.GetServer(connectionMultiplexer.GetEndPoints().First());
         this.logger = logger;
+        this.config = config.Value;
     }
 
     public async Task<T> LoadOrSave<T>(
         Guid stageId,
         int[] groups, 
-        Func<Task<T>> provider) where T : class {
+        Func<Task<T>> provider) 
+        where T : class {
         var key = CreateKey(typeof(T), stageId, groups);
         
         var dataJson = await GetString(key);
@@ -86,7 +91,7 @@ internal sealed class TournamentStagesCache : ITournamentStagesCache {
 
     private async Task SetString(string key, string dataJson) {
         try {
-            await redis.StringSetAsync(key, dataJson, TimeSpan.FromHours(3));
+            await redis.StringSetAsync(key, dataJson, TimeSpan.FromHours(config.StageDataLifetimeInHours));
         } catch (Exception exception) {
             logger.LogError(exception, "Save failed. Key: {key}. Value: {value}", key, dataJson);
         }

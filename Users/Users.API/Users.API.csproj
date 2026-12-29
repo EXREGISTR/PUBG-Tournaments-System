@@ -35,6 +35,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\..\Shared\JwtAuth\JwtAuth.csproj" />
+      <ProjectReference Include="..\..\Shared\Logging\Logging.csproj" />
     </ItemGroup>
 
 </Project>

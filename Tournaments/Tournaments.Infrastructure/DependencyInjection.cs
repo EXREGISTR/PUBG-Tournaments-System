@@ -41,6 +41,11 @@ public static class DependencyInjection {
         private IServiceCollection AddRedis(string connectionString) {
             services.AddSingleton<IConnectionMultiplexer>(ConnectionMultiplexer.Connect(connectionString));
             services.AddSingleton<ITournamentStagesCache, TournamentStagesCache>();
+
+            services.AddOptions<RedisCacheConfig>()
+                .BindConfiguration("Redis")
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
             
             return services;
         }
