@@ -12,8 +12,10 @@
       - UsersClient__UseMock=false
       - UsersClient__BaseUrl=http://users.api:8080
       - ConnectionStrings__Database=Host=database;Port=5432;Database=TournamentsDatabase;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      - ConnectionStrings__Redis=redis:6379
     depends_on:
       - database
+      - redis
   
   users.api:
     build:
@@ -71,11 +73,14 @@
   
   redis-insight:
     image: redis/redisinsight:latest
-    container_name: Redis Insight UI
+    container_name: RedisInsightUI
     ports:
       - "5540:5540"
     volumes:
       - redisinsight_data:/data
+    environment:
+      - RI_REDIS_HOST=redis
+      - RI_REDIS_PORT=6379
     restart: unless-stopped
     depends_on:
       - redis

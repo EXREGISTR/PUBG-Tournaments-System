@@ -93,7 +93,7 @@ internal sealed class TournamentStagesCache : ITournamentStagesCache {
         try {
             await redis.StringSetAsync(key, dataJson, TimeSpan.FromHours(config.StageDataLifetimeInHours));
         } catch (Exception exception) {
-            logger.LogError(exception, "Save failed. Key: {key}. Value: {value}", key, dataJson);
+            logger.LogError(exception, "Save failed. Key: {key}", key);
         }
     }
 
